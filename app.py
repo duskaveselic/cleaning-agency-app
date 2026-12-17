@@ -17,3 +17,19 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 
 db.init_app(app)
 
+
+@app.route("/")
+def pocetna():
+    return render_template(
+        "pocetna.html",
+        naziv="Agencija za čišćenje",
+        poruka="Dobro došli!"
+    )
+
+
+@app.route("/kontakt")
+def kontakt():
+    return render_template("kontakt.html")
+
+
+
