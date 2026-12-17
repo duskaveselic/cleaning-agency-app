@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 from sqlalchemy import URL
-from models import db
+from models import db, Klijenti
 
 
 app = Flask(__name__)
@@ -30,6 +30,22 @@ def pocetna():
 @app.route("/kontakt")
 def kontakt():
     return render_template("kontakt.html")
+
+@app.route("/registracija", methods=["GET", "POST"])
+def registracija():
+    greska = ""
+    if request.method == "POST":
+        ime = request.form.get("ime", "").strip()
+        prezime = request.form.get("prezime", "").strip()
+        telefon = request.form.get("telefon", "").strip()
+        email = request.form.get("email", "").strip()
+        lozinka = request.form.get("lozinka", "").strip()
+
+        if not ime or not prezime or not telefon or not email or not lozinka:
+                 greska = "Sva polja su obavezna."    
+
+    
+    return render_template("registracija.html", greska=greska)
 
 
 

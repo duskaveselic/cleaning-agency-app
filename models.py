@@ -9,6 +9,7 @@ class Klijenti(db.Model):
     prezime = db.Column(db.String(225))
     telefon = db.Column(db.String(225))
     email = db.Column(db.String(225))
+    lozinka = db.Column(db.String(225))
 
 class Prostor(db.Model):
     __tablename__ = "Prostor"
