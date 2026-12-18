@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, redirect, url_for, session
 from sqlalchemy import URL
 from models import db, Klijenti, Zaposleni, KorisnickiNalog
@@ -5,12 +6,13 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 
 app = Flask(__name__)
-app.secret_key="aacca6eb296e7cd8d673c25e0bd5d40ec419d946b514a078606a70be442bb754"
+app.secret_key = "promeni_ovaj_kljuc_kasnije"
+
 
 app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     "mysql+pymysql",
     username="agencija_user",
-    password="cleaning_agency_jovana_duska",
+    password="TVOJA_LOZINKA_BAZE",
     host="127.0.0.1",
     port=3306,
     database="agencija_ciscenje",
@@ -19,6 +21,8 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 
 db.init_app(app)
 
+
+# POCETNA STRANICA
 
 @app.route("/")
 def pocetna():
@@ -29,15 +33,19 @@ def pocetna():
     )
 
 
+# KONTAKT
+
 @app.route("/kontakt")
 def kontakt():
     return render_template("kontakt.html")
 
 
+# REGISTRACIJA KLIJENTA
 
 @app.route("/registracija", methods=["GET", "POST"])
 def registracija():
     greska = ""
+
     if request.method == "POST":
         ime = request.form.get("ime", "").strip()
         prezime = request.form.get("prezime", "").strip()
@@ -46,43 +54,43 @@ def registracija():
         lozinka = request.form.get("lozinka", "").strip()
 
         if not ime or not prezime or not telefon or not email or not lozinka:
-                 greska = "Sva polja su obavezna."    
+            greska = "Sva polja su obavezna."
 
         else:
-             postojeci_klijent = Klijenti.query.filter_by(email=email).first()
-             if postojeci_klijent:
-                  greska = "Klijent sa ovom mejl adresom već postoji."     
-             else:
-                  nova_lozinka = generate_password_hash(lozinka)
+            postojeci_nalog = KorisnickiNalog.query.filter_by(
+                korisnicko_ime=email
+            ).first()
 
-                  novi_klijent = Klijenti(
-                       ime=ime,
-                       prezime=prezime,
-                       telefon=telefon,
-                       email=email,
+            if postojeci_nalog:
+                greska = "Nalog sa ovom mejl adresom već postoji."
 
-                  )
-                  db.session.add(novi_klijent)
-                  db.session.flush()
+            else:
+                novi_klijent = Klijenti(
+                    ime=ime,
+                    prezime=prezime,
+                    telefon=telefon,
+                    email=email
+                )
 
-                  novi_nalog = KorisnickiNalog(
-                   korisnicko_ime=email,
-                   lozinka_naloga=nova_lozinka,
-                   uloga="klijent",
-                   sifra_klijenta=novi_klijent.sifra_klijenta
-                 )
-                  db.session.add(novi_nalog)
-                  db.session.commit()
+                db.session.add(novi_klijent)
+                db.session.flush()
 
-                  session["korisnicko_ime"] = novi_nalog.korisnicko_ime
-                  session["uloga"] = "klijent"
-                  session["sifra_klijenta"] = novi_klijent.sifra_klijenta
+                novi_nalog = KorisnickiNalog(
+                    korisnicko_ime=email,
+                    lozinka_naloga=generate_password_hash(lozinka),
+                    uloga="klijent",
+                    sifra_klijenta=novi_klijent.sifra_klijenta
+                )
 
-                  return redirect(url_for("login"))
+                db.session.add(novi_nalog)
+                db.session.commit()
+
+                return redirect(url_for("login"))
 
     return render_template("registracija.html", greska=greska)
 
 
+# REGISTRACIJA ZAPOSLENOG
 
 @app.route("/registracija-zaposlenog", methods=["GET", "POST"])
 def registracija_zaposlenog():
@@ -97,6 +105,7 @@ def registracija_zaposlenog():
 
         if not ime or not prezime or not telefon or not email or not lozinka:
             greska = "Sva polja su obavezna."
+
         else:
             postojeci_nalog = KorisnickiNalog.query.filter_by(
                 korisnicko_ime=email
@@ -104,6 +113,7 @@ def registracija_zaposlenog():
 
             if postojeci_nalog:
                 greska = "Nalog sa ovom mejl adresom već postoji."
+
             else:
                 novi_zaposleni = Zaposleni(
                     ime=ime,
@@ -126,14 +136,12 @@ def registracija_zaposlenog():
                 db.session.add(novi_nalog)
                 db.session.commit()
 
-                session["korisnicko_ime"] = novi_nalog.korisnicko_ime
-                session["uloga"] = "zaposleni"
-                session["sifra_zaposlenog"] = novi_zaposleni.sifra_zaposlenog
+                return redirect(url_for("login"))
 
-                return redirect(url_for("pocetna"))
+    return render_template("registracija.html", greska=greska)
 
-    return render_template("registracija_zaposlenog.html", greska=greska)
 
+# PRIJAVA
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -145,6 +153,7 @@ def login():
 
         if not email or not lozinka:
             greska = "Unesite mejl adresu i lozinku."
+
         else:
             nalog = KorisnickiNalog.query.filter_by(
                 korisnicko_ime=email
@@ -154,6 +163,7 @@ def login():
                 nalog.lozinka_naloga, lozinka
             ):
                 greska = "Pogrešna mejl adresa ili lozinka."
+
             else:
                 session.clear()
 
@@ -162,6 +172,7 @@ def login():
 
                 if nalog.uloga == "klijent":
                     session["sifra_klijenta"] = nalog.sifra_klijenta
+
                 elif nalog.uloga == "zaposleni":
                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
 
@@ -169,14 +180,13 @@ def login():
 
     return render_template("login.html", greska=greska)
 
-@app.route("/odjava", methods=["GET", "POST"])
+
+# ODJAVA
+
+@app.route("/odjava")
 def odjava():
-
-    if request.method == "POST":
-        session.clear()
-        return redirect(url_for("login"))
-
     return render_template("odjava.html")
 
 
-
+if __name__ == "__main__":
+    app.run(debug=True)
