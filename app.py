@@ -59,16 +59,14 @@ def registracija():
                        ime=ime,
                        prezime=prezime,
                        telefon=telefon,
-                       email=email,
-                       lozinka=nova_lozinka
-
+                       email=email
                   )
                   db.session.add(novi_klijent)
                   db.session.flush()
 
                   novi_nalog = KorisnickiNalog(
                    korisnicko_ime=email,
-                   lozinka_naloga=generate_password_hash(lozinka),
+                   lozinka_naloga=nova_lozinka,
                    uloga="klijent",
                    sifra_klijenta=novi_klijent.sifra_klijenta
                  )
@@ -79,7 +77,7 @@ def registracija():
                   session["uloga"] = "klijent"
                   session["sifra_klijenta"] = novi_klijent.sifra_klijenta
 
-                  return redirect(url_for("login"))
+                  return redirect(url_for("stranica_klijenta"))
 
     return render_template("registracija.html", greska=greska)
 
@@ -89,7 +87,6 @@ if __name__ == "__main__":
 @app.route("/registracija-zaposlenog", methods=["GET", "POST"])
 def registracija_zaposlenog():
     greska = ""
-
     if request.method == "POST":
         ime = request.form.get("ime", "").strip()
         prezime = request.form.get("prezime", "").strip()
@@ -100,13 +97,12 @@ def registracija_zaposlenog():
         if not ime or not prezime or not telefon or not email or not lozinka:
             greska = "Sva polja su obavezna."
         else:
-            postojeci_nalog = KorisnickiNalog.query.filter_by(
-                korisnicko_ime=email
-            ).first()
-
+            postojeci_nalog = Zaposleni.query.filter_by(email=email).first()
             if postojeci_nalog:
                 greska = "Nalog sa ovom mejl adresom već postoji."
             else:
+                nova_lozinka = generate_password_hash(lozinka)
+
                 novi_zaposleni = Zaposleni(
                     ime=ime,
                     prezime=prezime,
@@ -120,7 +116,7 @@ def registracija_zaposlenog():
 
                 novi_nalog = KorisnickiNalog(
                     korisnicko_ime=email,
-                    lozinka_naloga=generate_password_hash(lozinka),
+                    lozinka_naloga=generate_password_hash(nova_lozinka),
                     uloga="zaposleni",
                     sifra_zaposlenog=novi_zaposleni.sifra_zaposlenog
                 )
@@ -132,9 +128,9 @@ def registracija_zaposlenog():
                 session["uloga"] = "zaposleni"
                 session["sifra_zaposlenog"] = novi_zaposleni.sifra_zaposlenog
 
-                return redirect(url_for("pocetna"))
+                return redirect(url_for("stranica_zaposlenog"))
 
-    return render_template("registracija_zaposlenog.html", greska=greska)
+    return render_template("registracija.html", greska=greska)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -146,16 +142,13 @@ def login():
         lozinka = request.form.get("lozinka", "").strip()
 
         if not email or not lozinka:
-            greska = "Unesite mejl adresu i lozinku."
+            greska = "Unesite email adresu i lozinku."
         else:
-            nalog = KorisnickiNalog.query.filter_by(
-                korisnicko_ime=email
-            ).first()
-
+            nalog = KorisnickiNalog.query.filter_by(korisnicko_ime=email).first()
             if nalog is None or not check_password_hash(
                 nalog.lozinka_naloga, lozinka
             ):
-                greska = "Pogrešna mejl adresa ili lozinka."
+                greska = "Pogrešna email adresa ili lozinka."
             else:
                 session.clear()
 
@@ -164,10 +157,10 @@ def login():
 
                 if nalog.uloga == "klijent":
                     session["sifra_klijenta"] = nalog.sifra_klijenta
+                    return redirect(url_for("stranica_klijenta"))
                 elif nalog.uloga == "zaposleni":
                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
-
-                return redirect(url_for("pocetna"))
+                    return redirect(url_for("stranica_zaposlenog"))
 
     return render_template("login.html", greska=greska)
 
@@ -176,6 +169,18 @@ def odjava():
     session.clear()
     return redirect(url_for("login"))
 
+@app.route("/stranica-klijenta")
+def stranica_klijenta():
+    if session.get("uloga") != "klijent":
+        return redirect(url_for(login))
+    
+    return render_template("stranica_klijenta.html")
 
+@app.route("/stranica-za-zaposlene")
+def stranica_zaposleni():
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for(login))
+
+    return render_template("stranica_zaposleni.html")
 
 
