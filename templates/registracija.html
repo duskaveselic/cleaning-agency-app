@@ -1,49 +1,200 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
-    <title>Registracija klijenta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registracija | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='registracija.css') }}">
 </head>
+
 <body>
 
-    <h1>Registracija klijenta</h1>
+    <main class="page-container">
 
-    {% if greska %}
-        <p style="color: red;">{{ greska }}</p>
-    {% endif %}
+        <!-- LEVA STRANA - BREND AGENCIJE -->
+        <section class="brand-panel">
 
-    <form method="POST" action="{{ url_for('registracija') }}">
+            <div class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </div>
 
-        <label for="ime">Ime:</label>
-        <input type="text" id="ime" name="ime" required>
+            <div class="brand-content">
+                <span class="welcome-label">DOBRO DOŠLI U ČISTU DESETKU</span>
 
-        <br><br>
+                <h1>Čisto kao suza</h1>
 
-        <label for="prezime">Prezime:</label>
-        <input type="text" id="prezime" name="prezime" required>
+                <p>
+                    Vaš pouzdan partner za profesionalno čišćenje.
+                    Kreirajte nalog i zakažite uslugu jednostavno,
+                    brzo i bez komplikacija.
+                </p>
 
-        <br><br>
+                <div class="benefits">
 
-        <label for="telefon">Telefon:</label>
-        <input type="tel" id="telefon" name="telefon" required>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Jednostavno zakazivanje</h3>
+                            <p>Rezervišite termin u nekoliko koraka.</p>
+                        </div>
+                    </div>
 
-        <br><br>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Pouzdana usluga</h3>
+                            <p>Brinemo o svakom detalju vašeg prostora.</p>
+                        </div>
+                    </div>
 
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" required>
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Sve na jednom mestu</h3>
+                            <p>Pratite svoje rezervacije kroz nalog.</p>
+                        </div>
+                    </div>
 
-        <br><br>
+                </div>
+            </div>
 
-        <label for="lozinka">Lozinka:</label>
-        <input type="password" id="lozinka" name="lozinka" required>
+            <div class="brand-footer">
+                Čista desetka - čistoća bez kompromisa.
+            </div>
 
-        <br><br>
+        </section>
 
-        <button type="submit">Registruj se</button>
 
-    </form>
+        <!-- DESNA STRANA - REGISTRACIONA FORMA -->
+        <section class="form-panel">
+
+            <div class="form-wrapper">
+
+                <div class="form-heading">
+                    <span class="form-step">KREIRANJE NALOGA</span>
+
+                    <h2>Napravite svoj nalog</h2>
+
+                    <p>
+                        Unesite svoje podatke kako biste započeli
+                        korišćenje naših usluga.
+                    </p>
+                </div>
+
+
+                {% if greska %}
+                    <p class="error-message">{{ greska }}</p>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('registracija') }}">
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="ime">
+                                Ime <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="ime"
+                                name="ime"
+                                placeholder="Npr. Petar"
+                                autocomplete="given-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prezime">
+                                Prezime <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="prezime"
+                                name="prezime"
+                                placeholder="Npr. Petrović"
+                                autocomplete="family-name"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="telefon">
+                            Broj telefona <span>*</span>
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="telefon"
+                            name="telefon"
+                            placeholder="+381 6X XXX XXXX"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="email">
+                            Email adresa <span>*</span>
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="ime.prezime@gmail.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="lozinka">
+                            Lozinka <span>*</span>
+                        </label>
+
+                        <input
+                            type="password"
+                            id="lozinka"
+                            name="lozinka"
+                            placeholder="Kreirajte lozinku"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+<div class="required-info">
+                    <span>*</span> Obavezna polja
+                </div>
+
+                    <button type="submit" class="register-button">
+                        Kreiraj nalog
+                        <span>→</span>
+                    </button>
+
+                    <p class="login-link">
+                        Već imate nalog?
+                        <a href="#">Prijavite se</a>
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
 
 </body>
 </html>
+
 

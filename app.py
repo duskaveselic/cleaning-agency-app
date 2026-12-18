@@ -83,7 +83,8 @@ def registracija():
 
     return render_template("registracija.html", greska=greska)
 
-
+if __name__ == "__main__":
+    app.run(debug=True)
 
 @app.route("/registracija-zaposlenog", methods=["GET", "POST"])
 def registracija_zaposlenog():
