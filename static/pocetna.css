@@ -120,92 +120,25 @@ body {
     align-items: center;
     gap: 12px;
 }
+/* DUGME ZA PRIJAVU */
 
-
-/* PADAJUCI MENI ZA PRIJAVU */
-
-.login-dropdown {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-}
-
-/* Dugme Prijava */
-
-.login-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.prijava-button {
+    background-color: var(--main-blue);
+    color: white;
 
     padding: 12px 19px;
-
-    background-color: transparent;
-    color: var(--dark-blue);
-
-    border: 1px solid #b9ceca;
     border-radius: 7px;
 
     text-decoration: none;
-    font-family: Arial, sans-serif;
     font-size: 14px;
     font-weight: bold;
 
-    cursor: pointer;
     transition: 0.25s;
 }
 
-.login-button:hover {
-    background-color: #eaf4f5;
-    border-color: var(--main-blue);
-    color: var(--main-blue);
-}
-
-/* Sadrzaj padajuceg menija */
-
-.dropdown-menu {
-    display: none;
-
-    position: absolute;
-    top: 100%;
-    right: 0;
-
-    min-width: 205px;
-
-    background-color: white;
-    border-radius: 8px;
-
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
-
-    padding: 8px 0;
-    z-index: 101;
-}
-
-/* Prikaz menija kada je mis iznad Prijave */
-
-.login-dropdown:hover .dropdown-menu,
-.login-dropdown:focus-within .dropdown-menu {
-    display: block;
-}
-
-/* Linkovi unutar padajuceg menija */
-
-.dropdown-menu a {
-    display: block;
-
-    padding: 12px 18px;
-
-    color: var(--dark-blue);
-    text-decoration: none;
-
-    font-size: 13px;
-    font-weight: bold;
-
-    transition: 0.2s;
-}
-
-.dropdown-menu a:hover {
-    background-color: #eaf4f5;
-    color: var(--main-blue);
+.prijava-button:hover {
+    background-color: var(--dark-blue);
+    transform: translateY(-1px);
 }
 
 

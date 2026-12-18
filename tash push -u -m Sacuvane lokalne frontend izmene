@@ -1,0 +1,15 @@
+* [33me92956e[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Dodata funkcionalnost odjave korisnika
+* [33mc899bc4[m Dodata registracija i prijava klijenata i zaposlenih
+* [33m6f14e37[m Dodat model korisnickog naloga
+*   [33m7b31749[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Merge frontend registracije klijenata
+[32m|[m[33m\[m  
+[32m|[m * [33m02cad25[m[33m ([m[1;31morigin/frontend/registracija-klijenata[m[33m, [m[1;32mfrontend/registracija-klijenata[m[33m)[m Dodavanje registracije klijenata
+* [33m|[m [33m6e9e00c[m[33m ([m[1;31morigin/backend/registracija-klijenata[m[33m)[m Dodavanje registracije klijenata
+[33m|[m[33m/[m  
+* [33m7720a6a[m Izmene
+* [33m16c3fb0[m Dodavanje SQLAlchemy modela
+* [33m159cc82[m Add README file
+* [33ma08ff47[m Dodavanje requirements.txt i azuriranje app.py
+* [33m42b74c7[m Uskladjivanje SQLAlchemy modela sa strukturom baze podataka
+* [33m9fea86e[m Dodavanje gitignore fajla
+* [33m9a9fa60[m Postavka aplikacije za upravljanje agencijom za ciscenje

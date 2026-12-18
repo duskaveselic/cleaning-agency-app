@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prijava | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='prijava.css') }}">
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <!-- LEVA STRANA - BREND AGENCIJE -->
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </div>
+
+            <div class="brand-content">
+                <span class="welcome-label">DOBRO DOŠLI U ČISTU DESETKU</span>
+
+                <h1>Čisto kao suza</h1>
+
+                <p>
+                    Vaš pouzdan partner za profesionalno čišćenje.
+                    Prijavite se na svoj nalog i jednostavno
+                    pristupite svim dostupnim funkcionalnostima.
+                </p>
+
+                <div class="benefits">
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Jednostavan pristup</h3>
+                            <p>Pristupite svom nalogu brzo i lako.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Sve na jednom mestu</h3>
+                            <p>Pratite aktivnosti povezane sa svojim nalogom.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Pouzdana usluga</h3>
+                            <p>Vaša čistoća je naša odgovornost.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                Čista desetka - čistoća bez kompromisa.
+            </div>
+
+        </section>
+
+
+        <!-- DESNA STRANA - FORMA ZA PRIJAVU -->
+        <section class="form-panel">
+
+            <div class="form-wrapper">
+
+                <div class="form-heading">
+                    <span class="form-step">DOBRO DOŠLI NAZAD</span>
+
+                    <h2>Prijavite se</h2>
+
+                    <p>
+                        Unesite svoju email adresu i lozinku
+                        kako biste pristupili svom nalogu.
+                    </p>
+                </div>
+
+
+                {% if greska %}
+                    <p class="error-message">{{ greska }}</p>
+                {% endif %}
+
+
+                <form method="POST" action="{{ url_for('prijava') }}">
+
+                    <div class="form-group">
+                        <label for="email">
+                            Email adresa <span>*</span>
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="ime.prezime@gmail.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="lozinka">
+                            Lozinka <span>*</span>
+                        </label>
+
+                        <input
+                            type="password"
+                            id="lozinka"
+                            name="lozinka"
+                            placeholder="Unesite svoju lozinku"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="required-info">
+                        <span>*</span> Obavezna polja
+                    </div>
+
+
+                    <button type="submit" class="login-button">
+                        Prijavite se
+                        <span>→</span>
+                    </button>
+
+
+                    <p class="register-link">
+                        Nemate nalog?
+                        <a href="{{ url_for('registracija') }}">Registrujte se</a>
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

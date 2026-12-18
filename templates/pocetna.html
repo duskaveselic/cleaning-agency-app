@@ -32,16 +32,9 @@
             <!-- DUGMAD ZA PRIJAVU I REGISTRACIJU -->
             <div class="nav-buttons">
 
-                <div class="login-dropdown">
-    <button class="login-button" type="button">
-        Prijava
-    </button>
-
-    <div class="dropdown-menu">
-        <a href="#">Prijava klijenta</a>
-        <a href="#">Prijava zaposlenog</a>
-    </div>
-</div>
+              <a href="{{ url_for('prijava') }}" class="prijava-button">
+                    Prijava
+                </a>
 
                 <a href="{{ url_for('registracija') }}" class="register-button">
                     Registracija
