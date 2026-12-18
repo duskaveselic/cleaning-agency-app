@@ -1,12 +1,256 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="sr">
 <head>
-    <meta charset="utf-8">
-    <title>Agencija za čišćenje</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Čista desetka | Agencija za čišćenje</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='pocetna.css') }}">
 </head>
+
 <body>
-    <h1>{{ naziv }}</h1>
-    <p>{{ poruka }}</p>
+
+    <!-- NAVIGACIONA TRAKA -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <!-- LOGO -->
+            <a href="#pocetna" class="brand-logo">
+                <span class="logo-icon">10</span>
+                <span>Čista desetka</span>
+            </a>
+
+            <!-- GLAVNI LINKOVI -->
+            <ul class="nav-links">
+                <li><a href="#pocetna" class="active">Početna</a></li>
+                <li><a href="#onama">O nama</a></li>
+                <li><a href="#usluge">Usluge</a></li>
+                <li><a href="#kontakt">Kontakt</a></li>
+            </ul>
+
+            <!-- DUGMAD ZA PRIJAVU I REGISTRACIJU -->
+            <div class="nav-buttons">
+
+                <div class="login-dropdown">
+    <button class="login-button" type="button">
+        Prijava
+    </button>
+
+    <div class="dropdown-menu">
+        <a href="#">Prijava klijenta</a>
+        <a href="#">Prijava zaposlenog</a>
+    </div>
+</div>
+
+                <a href="{{ url_for('registracija') }}" class="register-button">
+                    Registracija
+                </a>
+
+            </div>
+
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- NASLOVNA SEKCIJA -->
+        <section class="hero" id="pocetna">
+
+            <div class="hero-content">
+
+                <p class="subtitle">DOBRO DOŠLI U ČISTU DESETKU</p>
+
+                <h1>
+                    Čist prostor.
+                    <span>Više vremena za vas.</span>
+                </h1>
+
+                <p class="hero-text">
+                    Prepustite čišćenje nama, a svoje vreme
+                    posvetite stvarima koje su vam zaista važne.
+                    Jednostavno organizujte i rezervišite uslugu
+                    čišćenja na jednom mestu.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('registracija') }}" class="main-button">
+                        Zakažite čišćenje
+                        <span>→</span>
+                    </a>
+
+                    <a href="#onama" class="secondary-button">
+                        Saznajte više
+                    </a>
+                </div>
+
+                <div class="hero-note">
+                    <span class="note-icon">✓</span>
+                    Jednostavno zakazivanje i pregled rezervacija
+                </div>
+
+            </div>
+
+
+            <!-- FOTOGRAFIJA -->
+            <div class="hero-image-wrapper">
+
+    <div class="hero-image">
+    <img src="{{ url_for('static', filename='slike/slika app.jpg') }}"
+     alt="Profesionalno čišćenje doma">
+</div>
+
+    <div class="image-caption">
+        <span class="caption-line"></span>
+        <p>Vaš prostor zaslužuje najbolje.</p>
+    </div>
+
+</div>
+
+        </section>
+
+
+        <!-- SEKCIJA O NAMA -->
+        <section class="about section" id="onama">
+
+            <div class="section-heading">
+                <p class="section-label">O NAŠOJ AGENCIJI</p>
+
+                <h2>
+                    Čistoća i jednostavnost
+                    <span>na jednom mestu.</span>
+                </h2>
+
+                <p>
+                    Čista desetka je agencija koja vam omogućava
+                    jednostavniju organizaciju usluga čišćenja.
+                    Kroz našu aplikaciju možete pregledati ponudu,
+                    kreirati rezervacije i pratiti njihove statuse.
+                </p>
+            </div>
+
+
+            <!-- PREDNOSTI -->
+            <div class="benefits-container">
+
+                <div class="benefit-card">
+
+                    <div class="benefit-icon">✓</div>
+
+                    <h3>Jednostavno zakazivanje</h3>
+
+                    <p>
+                        Kreirajte rezervaciju brzo i jednostavno,
+                        bez nepotrebnih komplikacija.
+                    </p>
+
+                </div>
+
+
+                <div class="benefit-card">
+
+                    <div class="benefit-icon">◷</div>
+
+                    <h3>Ušteda vremena</h3>
+
+                    <p>
+                        Organizujte uslugu čišćenja u skladu
+                        sa svojim obavezama i rasporedom.
+                    </p>
+
+                </div>
+
+
+                <div class="benefit-card">
+
+                    <div class="benefit-icon">▣</div>
+
+                    <h3>Sve na jednom mestu</h3>
+
+                    <p>
+                        Pratite svoje rezervacije i informacije
+                        o zakazanim uslugama kroz aplikaciju.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEKCIJA ZA USLUGE -->
+        <section class="services-preview" id="usluge">
+
+            <div class="services-content">
+
+                <p class="section-label">NAŠA PONUDA</p>
+
+                <h2>
+                    Pronađite uslugu
+                    koja vam odgovara.
+                </h2>
+
+                <p>
+                    Pogledajte dostupne usluge čišćenja,
+                    njihove opise, cene i trajanje.
+                </p>
+
+                <!-- Ovaj link povezati sa posebnom stranicom usluga -->
+                <a href="#" class="main-button">
+                    Pogledajte sve usluge
+                    <span>→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- KONTAKT SEKCIJA -->
+        <section class="contact section" id="kontakt">
+
+            <p class="section-label">KONTAKT</p>
+
+            <h2>
+                Imate pitanje?
+                <span>Tu smo da pomognemo.</span>
+            </h2>
+
+            <p>
+                Za dodatne informacije o našoj agenciji
+                i uslugama, kontaktirajte nas.
+            </p>
+
+            <!-- Kontakt podatke dodati kada budu definisani -->
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="#pocetna" class="brand-logo footer-logo">
+                <span class="logo-icon">10</span>
+                <span>Čista desetka</span>
+            </a>
+
+            <p>
+                Čist prostor. Više vremena za vas.
+            </p>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Čista desetka. Sva prava zadržana.</p>
+        </div>
+
+    </footer>
+
 </body>
 </html>
