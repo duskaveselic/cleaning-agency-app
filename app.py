@@ -102,6 +102,7 @@ def registracija_zaposlenog():
         telefon = request.form.get("telefon", "").strip()
         email = request.form.get("email", "").strip()
         lozinka = request.form.get("lozinka", "").strip()
+        nova_lozinka = generate_password_hash(lozinka)
 
         if not ime or not prezime or not telefon or not email or not lozinka:
             greska = "Sva polja su obavezna."
@@ -128,7 +129,7 @@ def registracija_zaposlenog():
 
                 novi_nalog = KorisnickiNalog(
                     korisnicko_ime=email,
-                    lozinka_naloga=generate_password_hash(lozinka),
+                    lozinka_naloga=nova_lozinka,
                     uloga="zaposleni",
                     sifra_zaposlenog=novi_zaposleni.sifra_zaposlenog
                 )
@@ -175,8 +176,10 @@ def login():
 
                 elif nalog.uloga == "zaposleni":
                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
+                    return redirect(url_for("stranica_zaposleni"))
 
-                return redirect(url_for("pocetna"))
+                elif nalog.uloga == "klijent":
+                    return redirect(url_for("stranica_klijenta"))
 
     return render_template("login.html", greska=greska)
 
@@ -185,8 +188,73 @@ def login():
 
 @app.route("/odjava")
 def odjava():
+    session.clear()
     return render_template("odjava.html")
 
 
+# STRANICA KLIJENTA
+
+@app.route("/stranica-klijenta")
+def stranica_klijenta():
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    return render_template("stranica_klijenta.html")
+
+
+# STRANICA ZAPOSLENOG
+
+@app.route("/stranica-za-zaposlene")
+def stranica_zaposleni():
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    return render_template("stranica_zaposleni.html")
+
+@app.route("/profil", methods=["GET", "POST"])
+def profil():
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+
+
+
+    klijent = Klijenti.query.get(session["sifra_klijenta"])
+    if klijent is None:
+        return redirect(url_for("login"))
+
+    nalog = KorisnickiNalog.query.filter_by(sifra_klijenta=klijent.sifra_klijenta).first()
+
+    if request.method == "POST":
+        ime = request.form.get("ime", "").strip()
+        prezime = request.form.get("prezime", "").strip()
+        telefon = request.form.get("telefon", "").strip()
+        email = request.form.get("email", "").strip()
+
+        if not ime or not prezime or not telefon or not email:
+            return render_template(
+                "profil.html",
+                klijent=klijent,
+                poruka="Sva polja moraju biti popunjena."
+            )
+
+        klijent.ime = ime
+        klijent.prezime = prezime
+        klijent.telefon = telefon
+        klijent.email = email
+
+        nalog.korisnicko_ime = email
+        session["korisnicko_ime"] = email
+
+        db.session.commit()
+
+        return render_template(
+            "profil.html",
+            klijent=klijent,
+            poruka="Podaci profila su uspesno izmenjeni."
+        )
+
+    return render_template("profil.html", klijent=klijent)
 if __name__ == "__main__":
     app.run(debug=True)
+
