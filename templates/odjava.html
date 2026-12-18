@@ -1,0 +1,129 @@
+
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Odjava | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='odjava.css') }}">
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <!-- LEVA STRANA - BREND AGENCIJE -->
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </div>
+
+            <div class="brand-content">
+
+                <span class="welcome-label">ČISTA DESETKA</span>
+
+                <h1>Čisto kao suza</h1>
+
+                <p>
+                    Vaš pouzdan partner za profesionalno čišćenje.
+                    Hvala vam na ukazanom poverenju i što ste
+                    koristili našu aplikaciju.
+                </p>
+
+                <div class="benefits">
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Jednostavno zakazivanje</h3>
+                            <p>Organizujte čišćenje brzo i lako.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Sve na jednom mestu</h3>
+                            <p>Pratite svoje rezervacije i usluge.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <h3>Uvek dobrodošli</h3>
+                            <p>Radujemo se vašem ponovnom dolasku.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="brand-footer">
+                Čista desetka - čistoća bez kompromisa.
+            </div>
+
+        </section>
+
+
+        <!-- DESNA STRANA - POTVRDA ODJAVE -->
+        <section class="form-panel">
+
+            <div class="form-wrapper">
+
+                <div class="logout-icon">↗</div>
+
+                <div class="form-heading">
+
+                    <span class="form-step">ODJAVA SA NALOGA</span>
+
+                    <h2>Vidimo se ponovo!</h2>
+
+                    <p>
+                        Da li ste sigurni da želite da se odjavite
+                        sa svog naloga?
+                    </p>
+
+                </div>
+
+
+                <div class="logout-info">
+
+                    <span class="info-icon">i</span>
+
+                    <p>
+                        Nakon odjave bićete preusmereni na stranicu
+                        za prijavu. Za ponovni pristup aplikaciji
+                        potrebno je da se prijavite.
+                    </p>
+
+                </div>
+
+
+                <div class="logout-actions">
+
+                  <form method="POST" action="{{ url_for('odjava') }}">
+    <button type="submit" class="logout-button">
+        Da, odjavi me
+    </button>
+</form>
+                    <a href="{{ url_for('pocetna') }}" class="cancel-link">
+                        Nazad na početnu
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

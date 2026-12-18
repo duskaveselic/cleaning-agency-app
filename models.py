@@ -9,7 +9,6 @@ class Klijenti(db.Model):
     prezime = db.Column(db.String(225))
     telefon = db.Column(db.String(225))
     email = db.Column(db.String(225))
-    lozinka = db.Column(db.String(225))
 
 class Prostor(db.Model):
     __tablename__ = "Prostor"
@@ -112,4 +111,25 @@ class RasporedZaposlenih(db.Model):
         db.Integer,
         db.ForeignKey("Zaposleni.sifra_zaposlenog"),
         primary_key=True
-    )    
+    )
+
+class KorisnickiNalog(db.Model):
+    __tablename__ = "Korisnicki_nalog"
+
+    korisnicko_ime = db.Column(db.String(225), primary_key=True)
+    lozinka_naloga = db.Column(db.String(255), nullable=False)
+    uloga = db.Column(db.String(50), nullable=False)
+
+    sifra_klijenta = db.Column(
+        db.Integer,
+        db.ForeignKey("Klijenti.sifra_klijenta"),
+        unique=True,
+        nullable=True
+    )
+
+    sifra_zaposlenog = db.Column(
+        db.Integer,
+        db.ForeignKey("Zaposleni.sifra_zaposlenog"),
+        unique=True,
+        nullable=True
+    )

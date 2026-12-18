@@ -8,9 +8,10 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f2f5f2;
+    background-color: white;
     min-height: 100vh;
-    padding: 35px;
+    margin: 0;
+    padding: 0;
     color: #48badd;
 }
 
@@ -18,15 +19,14 @@ body {
 /* GLAVNI KONTEJNER */
 
 .page-container {
-    max-width: 1250px;
-    min-height: 780px;
-    margin: 0 auto;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
     background-color: white;
-    border-radius: 18px;
+    border-radius: 0;
     overflow: hidden;
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
-    box-shadow: 0 10px 40px rgba(91, 189, 196, 0.08);
 }
 
 
