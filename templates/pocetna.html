@@ -173,32 +173,69 @@
         </section>
 
 
-        <!-- SEKCIJA ZA USLUGE -->
-        <section class="services-preview" id="usluge">
+<!-- SEKCIJA ZA USLUGE -->
+<section class="services-section section" id="usluge">
 
-            <div class="services-content">
+    <div class="section-heading">
 
-                <p class="section-label">NAŠA PONUDA</p>
+        <p class="section-label">NAŠA PONUDA</p>
 
-                <h2>
-                    Pronađite uslugu
-                    koja vam odgovara.
-                </h2>
+        <h2>
+            Usluge koje
+            <span>nudimo.</span>
+        </h2>
 
-                <p>
-                    Pogledajte dostupne usluge čišćenja,
-                    njihove opise, cene i trajanje.
-                </p>
+        <p>
+            Izaberite uslugu koja odgovara vašim potrebama
+            i prepustite brigu o čistoći nama.
+        </p>
 
-                <!-- Ovaj link povezati sa posebnom stranicom usluga -->
-                <a href="#" class="main-button">
-                    Pogledajte sve usluge
-                    <span>→</span>
-                </a>
+    </div>
+
+
+    <div class="services-container">
+
+        {% for usluga in usluge %}
+
+        <div class="service-card">
+
+            <div class="service-image">
+                <img
+                    src="{{ url_for('static', filename='slike/usluge/' + usluga.slika) }}"
+                    alt="{{ usluga.naziv }}"
+                >
+            </div>
+
+            <div class="service-info">
+
+                <h3>{{ usluga.naziv }}</h3>
+
+                <p>{{ usluga.opis }}</p>
+
+                <div class="service-details">
+
+                    <span class="service-price">
+                        {{ usluga.cena }} RSD
+                    </span>
+
+                </div>
 
             </div>
 
-        </section>
+        </div>
+
+        {% else %}
+
+        <p class="no-services">
+            Trenutno nema dostupnih usluga.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
 
 
         <!-- KONTAKT SEKCIJA -->
