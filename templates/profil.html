@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Moj profil | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='profil.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGACIJA -->
+
+    <header class="dashboard-header">
+
+        <div class="dashboard-navbar">
+
+            <a href="{{ url_for('stranica_klijenta') }}" class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </a>
+
+            <div class="nav-actions">
+                <a href="{{ url_for('stranica_klijenta') }}" class="back-button">
+                    ← Nazad na početnu
+                </a>
+
+                <a href="{{ url_for('odjava') }}" class="logout-button">
+                    Odjava
+                </a>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- GLAVNI SADRZAJ -->
+
+    <main class="profil-section">
+
+        <!-- NASLOV -->
+
+        <div class="profil-heading">
+
+            <p class="section-label">MOJ NALOG / PODEŠAVANJA</p>
+
+            <h1>Podešavanja profila</h1>
+
+            <p>
+                Upravljajte svojim ličnim podacima i informacijama
+                za kontakt sa agencijom.
+            </p>
+
+        </div>
+
+
+        <!-- PROFIL -->
+
+        <div class="profil-layout">
+
+
+            <!-- LEVI PANEL -->
+
+            <aside class="profil-sidebar">
+
+                <div class="profil-avatar">
+                    {{ klijent.ime[0]|upper }}{{ klijent.prezime[0]|upper }}
+                </div>
+
+                <h2>{{ klijent.ime }} {{ klijent.prezime }}</h2>
+
+                <p class="profil-status">Korisnički nalog</p>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-info">
+
+                    <p class="sidebar-label">EMAIL ADRESA</p>
+                    <p class="sidebar-value">{{ klijent.email }}</p>
+
+                    <p class="sidebar-label">BROJ TELEFONA</p>
+                    <p class="sidebar-value">{{ klijent.telefon }}</p>
+
+                </div>
+
+                <div class="sidebar-note">
+                    Vaši podaci se koriste za komunikaciju
+                    i organizaciju usluga čišćenja.
+                </div>
+
+            </aside>
+
+
+            <!-- DESNI PANEL -->
+
+            <section class="profil-main">
+
+                <div class="form-heading">
+
+                    <div>
+                        <h2>Lični podaci</h2>
+
+                        <p>
+                            Proverite i ažurirajte informacije
+                            povezane sa vašim nalogom.
+                        </p>
+                    </div>
+
+                    <div class="edit-label">
+                        IZMENA PODATAKA
+                    </div>
+
+                </div>
+
+
+                {% if poruka %}
+                    <div class="profil-poruka">
+                        {{ poruka }}
+                    </div>
+                {% endif %}
+
+
+                <form method="POST" action="{{ url_for('profil') }}">
+
+                    <!-- OSNOVNI PODACI -->
+
+                    <div class="form-section">
+
+                        <h3>Osnovne informacije</h3>
+
+                        <p class="form-description">
+                            Vaše ime i prezime.
+                        </p>
+
+                        <div class="forma-profila">
+
+                            <div class="forma-polje">
+
+                                <label for="ime">Ime</label>
+
+                                <input
+                                    type="text"
+                                    id="ime"
+                                    name="ime"
+                                    value="{{ klijent.ime }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="forma-polje">
+
+                                <label for="prezime">Prezime</label>
+
+                                <input
+                                    type="text"
+                                    id="prezime"
+                                    name="prezime"
+                                    value="{{ klijent.prezime }}"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- KONTAKT PODACI -->
+
+                    <div class="form-section">
+
+                        <h3>Kontakt informacije</h3>
+
+                        <p class="form-description">
+                            Podaci putem kojih možemo da vas kontaktiramo.
+                        </p>
+
+                        <div class="forma-profila">
+
+                            <div class="forma-polje">
+
+                                <label for="telefon">Broj telefona</label>
+
+                                <input
+                                    type="text"
+                                    id="telefon"
+                                    name="telefon"
+                                    value="{{ klijent.telefon }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="forma-polje">
+
+                                <label for="email">Email adresa</label>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value="{{ klijent.email }}"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DUGMAD -->
+
+                    <div class="profil-dugmad">
+
+                        <a href="{{ url_for('stranica_klijenta') }}"
+                           class="cancel-button">
+                            Otkaži
+                        </a>
+
+                        <button type="submit" class="save-button">
+                            Sačuvaj izmene
+                            <span>→</span>
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="{{ url_for('stranica_klijenta') }}"
+               class="brand-logo footer-logo">
+
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+
+            </a>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Čista desetka. Sva prava zadržana.</p>
+        </div>
+
+    </footer>
+
+</body>
+</html>
