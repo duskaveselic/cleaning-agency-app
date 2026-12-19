@@ -11,8 +11,8 @@ app.secret_key = "promeni_ovaj_kljuc_kasnije"
 
 app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     "mysql+pymysql",
-    username="agencija_user",
-    password="TVOJA_LOZINKA_BAZE",
+    username="root",
+    password="",
     host="127.0.0.1",
     port=3306,
     database="agencija_ciscenje",
@@ -20,6 +20,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 )
 
 db.init_app(app)
+
 
 
 # POCETNA STRANICA
@@ -167,19 +168,16 @@ def login():
 
             else:
                 session.clear()
-
                 session["korisnicko_ime"] = nalog.korisnicko_ime
                 session["uloga"] = nalog.uloga
 
                 if nalog.uloga == "klijent":
                     session["sifra_klijenta"] = nalog.sifra_klijenta
+                    return redirect(url_for("stranica_klijenta"))
 
                 elif nalog.uloga == "zaposleni":
                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
                     return redirect(url_for("stranica_zaposleni"))
-
-                elif nalog.uloga == "klijent":
-                    return redirect(url_for("stranica_klijenta"))
 
     return render_template("login.html", greska=greska)
 
