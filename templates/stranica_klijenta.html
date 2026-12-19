@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Početna | Čista desetka</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='stranica_korisnika.css') }}">
@@ -13,194 +12,97 @@
 <body>
 
     <header class="dashboard-header">
-        <nav class="dashboard-navbar">
+        <div class="dashboard-navbar">
 
             <a href="{{ url_for('stranica_klijenta') }}" class="brand-logo">
-                <span class="logo-icon">10</span>
+                <div class="logo-icon">10</div>
                 <span>Čista desetka</span>
             </a>
 
-            <ul class="dashboard-nav-links">
-                <li><a href="#pocetna" class="active">Početna</a></li>
-                <li><a href="#prostori">Moji prostori</a></li>
-                <li><a href="#rezervacije">Rezervacije</a></li>
-                <li><a href="#usluge">Usluge</a></li>
-                <li><a href="{{ url_for('profil') }}">Moj profil</a></li>
-            </ul>
+             <a href="{{ url_for('odjava') }}" class="logout-button">
+                Odjava
+            </a>
 
-            <div class="dashboard-user">
-                <span>Klijent</span>
-                <a href="{{ url_for('odjava') }}" class="logout-button">
-                    Odjava
-                </a>
-            </div>
-
-        </nav>
+        </div>
     </header>
 
 
-    <main>
+    <main class="dashboard-section">
 
-        <section class="dashboard-hero" id="pocetna">
-
-            <div class="dashboard-welcome">
-
-                <p class="subtitle">KORISNIČKI NALOG</p>
-
-                <h1>
-                    Dobro došli u
-                    <span>Čistu desetku!</span>
-                </h1>
-
-                <p>
-                    Na jednom mestu možete organizovati svoje usluge
-                    čišćenja, pregledati rezervacije i upravljati
-                    podacima o svojim prostorima.
-                </p>
-
-                <a href="#rezervacije" class="main-button">
-                    Moje rezervacije
-                    <span>→</span>
-                </a>
-
-            </div>
-
-            <div class="dashboard-image">
-                <img
-                    src="{{ url_for('static', filename='slike/slika app.jpg') }}"
-                    alt="Profesionalno čišćenje doma">
-            </div>
-
-        </section>
-
-
-        <section class="dashboard-section">
-
-            <div class="dashboard-heading">
-                <p class="section-label">MOJ NALOG</p>
-
-                <h2>
-                    Upravljajte svojim
-                    <span>uslugama čišćenja.</span>
-                </h2>
-
-                <p>
-                    Izaberite deo aplikacije koji želite da pregledate.
-                </p>
-            </div>
-
-
-            <div class="dashboard-cards">
-
-                <div class="dashboard-card" id="prostori">
-
-                    <div class="card-icon">⌂</div>
-
-                    <h3>Moji prostori</h3>
-
-                    <p>
-                        Pregledajte podatke o prostorima koje ste
-                        povezali sa svojim korisničkim nalogom.
-                    </p>
-
-                    <a href="#prostori" class="card-link">
-                        Moji prostori →
-                    </a>
-
-                </div>
-
-
-                <div class="dashboard-card" id="rezervacije">
-
-                    <div class="card-icon">▣</div>
-
-                    <h3>Moje rezervacije</h3>
-
-                    <p>
-                        Pregledajte svoje rezervacije, datume
-                        zakazanih usluga i njihove statuse.
-                    </p>
-
-                    <a href="#rezervacije" class="card-link">
-                        Moje rezervacije →
-                    </a>
-
-                </div>
-
-
-                <div class="dashboard-card" id="usluge">
-
-                    <div class="card-icon">✓</div>
-
-                    <h3>Usluge</h3>
-
-                    <p>
-                        Upoznajte se sa dostupnim uslugama,
-                        njihovim opisima, cenama i trajanjem.
-                    </p>
-
-                    <a href="{{ url_for('pocetna') }}#usluge" class="card-link">
-                        Pregled usluga →
-                    </a>
-
-                </div>
-
-
-                <div class="dashboard-card">
-
-                    <div class="card-icon">♙</div>
-
-                    <h3>Moj profil</h3>
-
-                    <p>
-                        Pregledajte i izmenite svoje lične
-                        podatke i kontakt informacije.
-                    </p>
-
-                    <a href="{{ url_for('profil') }}" class="card-link">
-                        Moj profil →
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <section class="dashboard-bottom">
-
-            <p class="section-label">ČISTA DESETKA</p>
-
-            <h2>Čist prostor. Više vremena za vas.</h2>
-
+        <div class="dashboard-heading">
+            <p class="section-label">MOJ NALOG</p>
+            <h1>Dobro došli!</h1>
             <p>
-                Hvala vam na poverenju. Tu smo da vam
-                olakšamo organizaciju čišćenja.
+                Na jednom mestu možete pregledati svoje prostore,
+                rezervacije i dostupne usluge.
             </p>
+        </div>
 
-        </section>
+
+        <div class="dashboard-cards">
+
+            <article class="dashboard-card">
+                <div class="card-icon">⌂</div>
+                <h3>Moji prostori</h3>
+                <p>
+                    Pregledajte prostore koje ste uneli u svoj korisnički nalog.
+                </p>
+                <a href="#prostori" class="card-link">Pogledajte više →</a>
+            </article>
+
+
+            <article class="dashboard-card">
+                <div class="card-icon">▣</div>
+                <h3>Moje rezervacije</h3>
+                <p>
+                    Pratite svoje rezervacije i informacije o zakazanim uslugama.
+                </p>
+                <a href="#rezervacije" class="card-link">Pogledajte više →</a>
+            </article>
+
+
+            <article class="dashboard-card">
+                <div class="card-icon">✧</div>
+                <h3>Usluge</h3>
+                <p>
+                    Pogledajte usluge čišćenja koje agencija nudi.
+                </p>
+                <a href="{{ url_for('pocetna') }}#usluge" class="card-link">
+                    Pogledajte usluge →
+                </a>
+            </article>
+
+
+            <article class="dashboard-card">
+                <div class="card-icon">♙</div>
+                <h3>Moj profil</h3>
+                <p>
+                    Pregledajte i izmenite svoje lične podatke.
+                </p>
+                <a href="{{ url_for('profil') }}" class="card-link">
+                    Otvorite profil →
+                </a>
+            </article>
+
+        </div>
 
     </main>
 
 
     <footer class="site-footer">
-
         <div class="footer-content">
 
             <a href="{{ url_for('stranica_klijenta') }}" class="brand-logo footer-logo">
-                <span class="logo-icon">10</span>
+                <div class="logo-icon">10</div>
                 <span>Čista desetka</span>
             </a>
 
-            <p>Čist prostor. Više vremena za vas.</p>
 
         </div>
 
         <div class="footer-bottom">
             <p>© 2026 Čista desetka. Sva prava zadržana.</p>
         </div>
-
     </footer>
 
 </body>

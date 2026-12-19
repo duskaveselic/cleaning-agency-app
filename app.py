@@ -58,14 +58,15 @@ def registracija():
             greska = "Sva polja su obavezna."
 
         else:
-            postojeci_nalog = KorisnickiNalog.query.filter_by(
-                korisnicko_ime=email
+            postojeci_klijent = KorisnickiNalog.query.filter_by(
+                email=email
             ).first()
 
-            if postojeci_nalog:
+            if postojeci_klijent:
                 greska = "Nalog sa ovom mejl adresom već postoji."
 
             else:
+                nova_lozinka = generate_password_hash(lozinka)
                 novi_klijent = Klijenti(
                     ime=ime,
                     prezime=prezime,
@@ -90,57 +91,6 @@ def registracija():
 
     return render_template("registracija.html", greska=greska)
 
-
-# REGISTRACIJA ZAPOSLENOG
-
-@app.route("/registracija-zaposlenog", methods=["GET", "POST"])
-def registracija_zaposlenog():
-    greska = ""
-
-    if request.method == "POST":
-        ime = request.form.get("ime", "").strip()
-        prezime = request.form.get("prezime", "").strip()
-        telefon = request.form.get("telefon", "").strip()
-        email = request.form.get("email", "").strip()
-        lozinka = request.form.get("lozinka", "").strip()
-        nova_lozinka = generate_password_hash(lozinka)
-
-        if not ime or not prezime or not telefon or not email or not lozinka:
-            greska = "Sva polja su obavezna."
-
-        else:
-            postojeci_nalog = KorisnickiNalog.query.filter_by(
-                korisnicko_ime=email
-            ).first()
-
-            if postojeci_nalog:
-                greska = "Nalog sa ovom mejl adresom već postoji."
-
-            else:
-                novi_zaposleni = Zaposleni(
-                    ime=ime,
-                    prezime=prezime,
-                    telefon=telefon,
-                    email=email,
-                    status_zaposlenog="aktivan"
-                )
-
-                db.session.add(novi_zaposleni)
-                db.session.flush()
-
-                novi_nalog = KorisnickiNalog(
-                    korisnicko_ime=email,
-                    lozinka_naloga=nova_lozinka,
-                    uloga="zaposleni",
-                    sifra_zaposlenog=novi_zaposleni.sifra_zaposlenog
-                )
-
-                db.session.add(novi_nalog)
-                db.session.commit()
-
-                return redirect(url_for("login"))
-
-    return render_template("registracija.html", greska=greska)
 
 
 # PRIJAVA

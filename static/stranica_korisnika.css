@@ -16,6 +16,8 @@ body {
     background-color: #f2f5f2;
     color: #263b32;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 
@@ -44,14 +46,14 @@ body {
 
 .dashboard-navbar {
     max-width: 1250px;
-    margin: 0 auto;
     min-height: 85px;
     padding: 0 35px;
+    margin: 0 auto;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 25px;
+    gap: 20px;
 }
 
 
@@ -87,174 +89,32 @@ body {
 }
 
 
-/* NAVIGACIONI LINKOVI */
+/* NAZIV PANELA */
 
-.dashboard-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    list-style: none;
-}
-
-.dashboard-nav-links a {
-    text-decoration: none;
-    color: #64736a;
-
-    font-size: 13px;
-    font-weight: bold;
-
-    transition: 0.2s;
-}
-
-.dashboard-nav-links a:hover,
-.dashboard-nav-links a.active {
-    color: var(--main-blue);
-}
-
-
-/* KORISNIK I ODJAVA */
-
-.dashboard-user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.dashboard-user span {
-    color: var(--dark-blue);
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.logout-button {
-    background-color: var(--main-blue);
-    color: white;
-
-    padding: 12px 17px;
-    border-radius: 7px;
-
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: bold;
-
-    transition: 0.25s;
-}
-
-.logout-button:hover {
-    background-color: var(--dark-blue);
-}
-
-
-/* NASLOVNA SEKCIJA NALOGA */
-
-.dashboard-hero {
-    max-width: 1250px;
-    margin: 0 auto;
-    padding: 75px 35px;
-
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 65px;
-}
-
-.dashboard-welcome {
-    max-width: 550px;
-}
-
-.subtitle {
-    color: var(--main-blue);
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin-bottom: 22px;
-}
-
-.dashboard-welcome h1 {
-    font-size: 45px;
-    line-height: 1.2;
-    color: var(--dark-text);
-    margin-bottom: 22px;
-}
-
-.dashboard-welcome h1 span {
-    display: block;
-    color: var(--dark-blue);
-}
-
-.dashboard-welcome > p:not(.subtitle) {
+.dashboard-page-label {
     color: #748078;
-    font-size: 16px;
-    line-height: 1.8;
-    max-width: 480px;
-    margin-bottom: 30px;
-}
-
-
-/* GLAVNO DUGME */
-
-.main-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-
-    padding: 15px 23px;
-
-    background-color: var(--main-blue);
-    color: white;
-
-    border-radius: 7px;
-    text-decoration: none;
-
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
-
-    transition: 0.25s;
-}
-
-.main-button:hover {
-    background-color: var(--dark-blue);
-    transform: translateY(-2px);
-}
-
-.main-button span {
-    font-size: 19px;
 }
 
 
-/* FOTOGRAFIJA */
-
-.dashboard-image {
-    width: 100%;
-    height: 390px;
-
-    border-radius: 18px;
-    overflow: hidden;
-
-    box-shadow: 0 15px 40px rgba(37, 94, 102, 0.12);
-}
-
-.dashboard-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-
-/* SEKCIJA SA KARTICAMA */
+/* GLAVNA SEKCIJA */
 
 .dashboard-section {
+    width: 100%;
     max-width: 1250px;
     margin: 0 auto;
     padding: 65px 35px 85px;
+    flex: 1;
 }
+
+
+/* NASLOV */
 
 .dashboard-heading {
     text-align: center;
     max-width: 680px;
-    margin: 0 auto 45px;
+    margin: 0 auto 50px;
 }
 
 .section-label {
@@ -262,19 +122,14 @@ body {
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 2px;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
-.dashboard-heading h2 {
+.dashboard-heading h1 {
     color: var(--dark-text);
-    font-size: 34px;
+    font-size: 38px;
     line-height: 1.3;
-    margin-bottom: 18px;
-}
-
-.dashboard-heading h2 span {
-    display: block;
-    color: var(--dark-blue);
+    margin-bottom: 15px;
 }
 
 .dashboard-heading > p:last-child {
@@ -288,29 +143,38 @@ body {
 
 .dashboard-cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 22px;
 }
 
 .dashboard-card {
     background-color: white;
     padding: 32px 25px;
-    border-radius: 12px;
+    border-radius: 14px;
 
+    border: 1px solid rgba(37, 94, 102, 0.06);
     box-shadow: 0 5px 20px rgba(37, 94, 102, 0.05);
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
     transition: 0.25s;
 }
 
 .dashboard-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(37, 94, 102, 0.10);
+    box-shadow: 0 12px 28px rgba(37, 94, 102, 0.11);
 }
 
-.card-icon {
-    width: 45px;
-    height: 45px;
 
-    border-radius: 10px;
+/* IKONICE NA KARTICAMA */
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 12px;
     background-color: #e3f3f5;
 
     color: var(--dark-blue);
@@ -319,31 +183,38 @@ body {
     align-items: center;
     justify-content: center;
 
-    font-size: 21px;
+    font-size: 23px;
     font-weight: bold;
 
-    margin-bottom: 22px;
+    margin-bottom: 24px;
 }
+
+
+/* TEKST KARTICA */
 
 .dashboard-card h3 {
     color: var(--dark-text);
-    font-size: 17px;
-    margin-bottom: 12px;
+    font-size: 18px;
+    margin-bottom: 13px;
 }
 
 .dashboard-card p {
     color: #7c8982;
     font-size: 14px;
     line-height: 1.7;
-    min-height: 72px;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
+    flex: 1;
 }
+
+
+/* LINKOVI NA KARTICAMA */
 
 .card-link {
     color: var(--main-blue);
     text-decoration: none;
     font-size: 14px;
     font-weight: bold;
+
     transition: 0.2s;
 }
 
@@ -352,37 +223,12 @@ body {
 }
 
 
-/* DONJA SEKCIJA */
-
-.dashboard-bottom {
-    background: linear-gradient(120deg, #255e66, #3ea8c9);
-    padding: 65px 25px;
-    text-align: center;
-    color: white;
-}
-
-.dashboard-bottom .section-label {
-    color: #c8eaf0;
-}
-
-.dashboard-bottom h2 {
-    font-size: 30px;
-    margin-bottom: 17px;
-}
-
-.dashboard-bottom p:last-child {
-    color: #e0f0f0;
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-
 /* FOOTER */
 
 .site-footer {
     background-color: var(--dark-blue);
     color: white;
-    padding: 35px;
+    padding: 30px 35px 20px;
 }
 
 .footer-content {
@@ -406,17 +252,35 @@ body {
     color: var(--dark-blue);
 }
 
-.footer-content p {
-    color: #d5e5dc;
+
+/* ODJAVA */
+
+.logout-button {
+    color: #3ea8c9;
+    text-decoration: none;
     font-size: 13px;
+    font-weight: bold;
+
+    padding: 9px 14px;
+    border-radius: 6px;
+
+    transition: 0.2s;
 }
+
+.logout-button:hover {
+    color: #255e66;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+
+/* DONJI DEO FOOTERA */
 
 .footer-bottom {
     max-width: 1180px;
     margin: 0 auto;
 
     border-top: 1px solid rgba(255, 255, 255, 0.18);
-    padding-top: 20px;
+    padding-top: 18px;
 
     text-align: center;
 }
@@ -431,26 +295,12 @@ body {
 
 @media (max-width: 1100px) {
 
-    .dashboard-navbar {
-        padding: 0 22px;
-        gap: 15px;
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .dashboard-nav-links {
-        gap: 15px;
-    }
-
-    .dashboard-nav-links a {
-        font-size: 12px;
-    }
-
-    .dashboard-hero {
-        gap: 35px;
-        padding: 65px 25px;
-    }
-
-    .dashboard-welcome h1 {
-        font-size: 38px;
+    .dashboard-section {
+        padding: 60px 25px 70px;
     }
 
 }
@@ -461,57 +311,16 @@ body {
 @media (max-width: 800px) {
 
     .dashboard-navbar {
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 18px 20px;
+        padding: 0 22px;
+        min-height: 75px;
     }
 
-    .brand-logo {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .dashboard-nav-links {
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 18px;
-    }
-
-    .dashboard-user {
-        justify-content: center;
-    }
-
-    .dashboard-hero {
-        grid-template-columns: 1fr;
-        padding: 55px 25px;
-        gap: 35px;
-    }
-
-    .dashboard-welcome {
-        max-width: 100%;
-        text-align: center;
-    }
-
-    .dashboard-welcome h1 {
-        font-size: 38px;
-    }
-
-    .dashboard-welcome > p:not(.subtitle) {
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .dashboard-image {
-        height: 350px;
+    .dashboard-heading h1 {
+        font-size: 34px;
     }
 
     .dashboard-cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .dashboard-section {
-        padding: 55px 25px;
+        gap: 18px;
     }
 
 }
@@ -522,52 +331,57 @@ body {
 @media (max-width: 550px) {
 
     .dashboard-navbar {
-        padding: 15px;
+        min-height: 70px;
+        padding: 0 18px;
     }
 
-    .dashboard-nav-links {
-        gap: 13px;
+    .brand-logo {
+        font-size: 18px;
     }
 
-    .dashboard-nav-links a {
-        font-size: 12px;
+    .logo-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
     }
 
-    .dashboard-hero {
-        padding: 45px 20px;
+    .dashboard-page-label {
+        font-size: 11px;
     }
 
-    .dashboard-welcome h1 {
-        font-size: 31px;
+    .dashboard-section {
+        padding: 45px 20px 55px;
     }
 
-    .dashboard-welcome > p:not(.subtitle) {
+    .dashboard-heading {
+        margin-bottom: 35px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 30px;
+    }
+
+    .dashboard-heading > p:last-child {
         font-size: 14px;
-    }
-
-    .dashboard-image {
-        height: 260px;
     }
 
     .dashboard-cards {
         grid-template-columns: 1fr;
+        gap: 16px;
     }
 
-    .dashboard-heading h2 {
-        font-size: 27px;
+    .dashboard-card {
+        padding: 27px 23px;
     }
 
-    .dashboard-section {
-        padding: 45px 20px;
-    }
-
-    .dashboard-bottom h2 {
-        font-size: 24px;
+    .site-footer {
+        padding: 25px 20px 18px;
     }
 
     .footer-content {
         flex-direction: column;
-        text-align: center;
+        gap: 15px;
+        padding-bottom: 20px;
     }
 
 }

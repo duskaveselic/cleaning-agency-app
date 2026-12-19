@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Početna | Čista desetka</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='stranica_korisnika.css') }}">
@@ -13,178 +12,86 @@
 <body>
 
     <header class="dashboard-header">
-        <nav class="dashboard-navbar">
+        <div class="dashboard-navbar">
 
             <a href="{{ url_for('stranica_zaposleni') }}" class="brand-logo">
-                <span class="logo-icon">10</span>
+                <div class="logo-icon">10</div>
                 <span>Čista desetka</span>
             </a>
 
-            <ul class="dashboard-nav-links">
-                <li><a href="#pocetna" class="active">Početna</a></li>
-                <li><a href="#poslovi">Moji poslovi</a></li>
-                <li><a href="#raspored">Raspored</a></li>
-                <li><a href="#dostupnost">Dostupnost</a></li>
-            </ul>
+            <span class="dashboard-page-label">Panel zaposlenog</span>
 
-            <div class="dashboard-user">
-                <span>Zaposleni</span>
-                <a href="{{ url_for('odjava') }}" class="logout-button">
-                    Odjava
-                </a>
-            </div>
-
-        </nav>
+        </div>
     </header>
 
 
-    <main>
+    <main class="dashboard-section">
 
-        <section class="dashboard-hero" id="pocetna">
-
-            <div class="dashboard-welcome">
-
-                <p class="subtitle">NALOG ZAPOSLENOG</p>
-
-                <h1>
-                    Dobro došli u
-                    <span>Čistu desetku!</span>
-                </h1>
-
-                <p>
-                    Ovde možete pratiti svoje radne zadatke,
-                    pregledati raspored i upravljati
-                    informacijama o svojoj dostupnosti.
-                </p>
-
-                <a href="#poslovi" class="main-button">
-                    Pregled mojih poslova
-                    <span>→</span>
-                </a>
-
-            </div>
-
-            <div class="dashboard-image">
-                <img
-                    src="{{ url_for('static', filename='slike/slika app.jpg') }}"
-                    alt="Profesionalno čišćenje">
-            </div>
-
-        </section>
-
-
-        <section class="dashboard-section">
-
-            <div class="dashboard-heading">
-
-                <p class="section-label">MOJ POSAO</p>
-
-                <h2>
-                    Organizujte svoje
-                    <span>radne aktivnosti.</span>
-                </h2>
-
-                <p>
-                    Na jednom mestu možete pratiti informacije
-                    povezane sa svojim radnim obavezama.
-                </p>
-
-            </div>
-
-
-            <div class="dashboard-cards">
-
-                <div class="dashboard-card" id="poslovi">
-
-                    <div class="card-icon">▣</div>
-
-                    <h3>Moji poslovi</h3>
-
-                    <p>
-                        Pregledajte poslove koji su vam dodeljeni,
-                        njihove datume i statuse izvršenja.
-                    </p>
-
-                    <a href="#poslovi" class="card-link">
-                        Moji poslovi →
-                    </a>
-
-                </div>
-
-
-                <div class="dashboard-card" id="raspored">
-
-                    <div class="card-icon">◷</div>
-
-                    <h3>Moj raspored</h3>
-
-                    <p>
-                        Pregledajte raspored poslova i informacije
-                        o njihovoj organizaciji.
-                    </p>
-
-                    <a href="#raspored" class="card-link">
-                        Moj raspored →
-                    </a>
-
-                </div>
-
-
-                <div class="dashboard-card" id="dostupnost">
-
-                    <div class="card-icon">✓</div>
-
-                    <h3>Moja dostupnost</h3>
-
-                    <p>
-                        Pregledajte informacije o svojoj
-                        dostupnosti za obavljanje poslova.
-                    </p>
-
-                    <a href="#dostupnost" class="card-link">
-                        Moja dostupnost →
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <section class="dashboard-bottom">
-
-            <p class="section-label">ČISTA DESETKA</p>
-
-            <h2>Svaki posao počinje dobrom organizacijom.</h2>
-
+        <div class="dashboard-heading">
+            <p class="section-label">MOJ POSAO</p>
+            <h1>Dobro došli!</h1>
             <p>
-                Hvala vam što ste deo našeg tima.
+                Ovde možete pregledati svoje radne aktivnosti,
+                raspored i dostupnost.
             </p>
+        </div>
 
-        </section>
+
+        <div class="dashboard-cards">
+
+            <article class="dashboard-card">
+                <div class="card-icon">✓</div>
+                <h3>Moji poslovi</h3>
+                <p>
+                    Pregledajte poslove koji su vam dodeljeni.
+                </p>
+                <a href="#poslovi" class="card-link">Pogledajte više →</a>
+            </article>
+
+
+            <article class="dashboard-card">
+                <div class="card-icon">▦</div>
+                <h3>Moj raspored</h3>
+                <p>
+                    Pregledajte raspored svojih radnih aktivnosti.
+                </p>
+                <a href="#raspored" class="card-link">Pogledajte više →</a>
+            </article>
+
+
+            <article class="dashboard-card">
+                <div class="card-icon">◷</div>
+                <h3>Moja dostupnost</h3>
+                <p>
+                    Pregledajte informacije o svojoj dostupnosti za rad.
+                </p>
+                <a href="#dostupnost" class="card-link">Pogledajte više →</a>
+            </article>
+
+        </div>
 
     </main>
 
 
     <footer class="site-footer">
-
         <div class="footer-content">
 
             <a href="{{ url_for('stranica_zaposleni') }}" class="brand-logo footer-logo">
-                <span class="logo-icon">10</span>
+                <div class="logo-icon">10</div>
                 <span>Čista desetka</span>
             </a>
 
-            <p>Čist prostor. Više vremena za vas.</p>
+            <a href="{{ url_for('odjava') }}" class="logout-button">
+                Odjava
+            </a>
 
         </div>
 
         <div class="footer-bottom">
             <p>© 2026 Čista desetka. Sva prava zadržana.</p>
         </div>
-
     </footer>
 
 </body>
 </html>
+
