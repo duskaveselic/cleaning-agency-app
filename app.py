@@ -60,7 +60,7 @@ def registracija():
 
         else:
             postojeci_klijent = KorisnickiNalog.query.filter_by(
-                email=email
+                korisnicko_ime=email
             ).first()
 
             if postojeci_klijent:
