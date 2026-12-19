@@ -1,8 +1,9 @@
 
 from flask import Flask, render_template, request, redirect, url_for, session
 from sqlalchemy import URL
-from models import db, Klijenti, KorisnickiNalog, Usluge
+from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni
 from werkzeug.security import generate_password_hash, check_password_hash
+from decimal import Decimal, InvalidOperation
 
 
 app = Flask(__name__)
@@ -129,6 +130,10 @@ def login():
                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
                     return redirect(url_for("stranica_zaposleni"))
 
+                elif nalog.uloga == "administrator":
+                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
+                     return redirect(url_for("stranica_admin"))
+
     return render_template("login.html", greska=greska)
 
 
@@ -159,14 +164,19 @@ def stranica_zaposleni():
 
     return render_template("stranica_zaposleni.html")
 
-@app.route("/profil", methods=["GET", "POST"])
-def profil():
+@app.route("/admin")
+def stranica_admin():
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    return render_template("stranica_admin.html")
+
+@app.route("/profil/klijent", methods=["GET", "POST"])
+def profil_klijent():
     if session.get("uloga") != "klijent":
         return redirect(url_for("login"))
-    
+
     klijent = Klijenti.query.get(session["sifra_klijenta"])
-    if klijent is None:
-        return redirect(url_for("login"))
 
     nalog = KorisnickiNalog.query.filter_by(sifra_klijenta=klijent.sifra_klijenta).first()
 
@@ -193,11 +203,85 @@ def profil():
 
         db.session.commit()
 
-        return redirect (url_for("stranica_klijenta"))
-
+        return redirect (url_for("stranica_klijenta.html"))    
     return render_template("profil.html", klijent=klijent)
-if __name__ == "__main__":
-    app.run(debug=True)
+
+
+@app.route("/profil/zaposleni", methods=["GET", "POST"])
+def profil_zaposleni():
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    zaposleni = Zaposleni.query.get(session["sifra_zaposlenog"])
+    nalog = KorisnickiNalog.query.filter_by(sifra_zaposlenog=zaposleni.sifra_zaposlenog).first()
+
+    if request.method == "POST":
+        ime = request.form.get("ime", "").strip()
+        prezime = request.form.get("prezime", "").strip()
+        telefon = request.form.get("telefon", "").strip()
+        email = request.form.get("email", "").strip()
+        status_zaposlenog = request.form.get("status_zaposlenog", "").strip()
+
+        if not ime or not prezime or not telefon or not email or not status_zaposlenog:
+             return render_template(
+             "profil_zaposlenog.html",
+              zaposleni=zaposleni,
+              poruka="Sva polja moraju biti popunjena."
+        )   
+
+        zaposleni.ime = ime
+        zaposleni.prezime = prezime
+        zaposleni.telefon = telefon
+        zaposleni.email = email
+        zaposleni.status_zaposlenog = status_zaposlenog
+
+        nalog.korisnicko_ime = email
+        session["korisnicko_ime"] = email
+
+        db.session.commit()
+
+        return redirect (url_for("stranica_zaposleni"))
+    
+    return render_template("profil_zaposlenog.html", zaposleni=zaposleni)
+
+@app.route("/profil/admin", methods=["GET", "POST"])
+def profil_admin():
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    admin = Zaposleni.query.get(session["sifra_zaposlenog"])
+
+    nalog = KorisnickiNalog.query.filter_by(
+        sifra_zaposlenog=admin.sifra_zaposlenog
+    ).first()
+
+    if request.method == "POST":
+        ime = request.form.get("ime", "").strip()
+        prezime = request.form.get("prezime", "").strip()
+        telefon = request.form.get("telefon", "").strip()
+        email = request.form.get("email", "").strip()
+
+        if not ime or not prezime or not telefon or not email:
+            return render_template(
+                "profil_admin.html",
+                admin=admin,
+                poruka="Sva polja moraju biti popunjena."
+            )
+
+        admin.ime = ime
+        admin.prezime = prezime
+        admin.telefon = telefon
+        admin.email = email
+
+        nalog.korisnicko_ime = email
+        session["korisnicko_ime"] = email
+
+        db.session.commit()
+
+        return redirect(url_for("stranica_admin"))
+
+    return render_template("profil_admin.html", admin=admin)
+
 
 @app.route("/usluge")
 def usluge():
@@ -206,5 +290,39 @@ def usluge():
     return render_template(
         "usluge.html",
         usluge=sve_usluge
-    )    
+    ) 
+
+@app.route("/usluge/dodaj", methods=["POST"])
+def dodaj_uslugu():
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    naziv = request.form.get("naziv_usluge", "").strip()
+    opis = request.form.get("opis_usluge", "").strip()
+    cena = request.form.get("cena_usluge", "").strip()
+    trajanje = request.form.get("trajanje_usluge", "").strip()
+
+    if not naziv or not cena or not trajanje:
+        return "Naziv, cena i trajanje moraju biti popunjeni.", 400
+
+    try:
+        cena = Decimal(cena)
+        trajanje = int(trajanje)
+    except (InvalidOperation, ValueError):
+        return "Cena i trajanje moraju biti brojevi.", 400
+
+    if cena < 0 or trajanje <= 0:
+        return "Cena ne može biti negativna, a trajanje mora biti veće od nule.", 400
+
+    nova_usluga = Usluge(
+        naziv_usluge=naziv,
+        opis_usluge=opis,
+        cena_usluge=cena,
+        trajanje_usluge=trajanje
+    )
+
+    db.session.add(nova_usluga)
+    db.session.commit()
+
+    return redirect(url_for("usluge"), code=303)   
 
