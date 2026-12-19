@@ -1,7 +1,7 @@
 
 from flask import Flask, render_template, request, redirect, url_for, session
 from sqlalchemy import URL
-from models import db, Klijenti, Zaposleni, KorisnickiNalog
+from models import db, Klijenti, KorisnickiNalog, Usluge
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
@@ -79,7 +79,7 @@ def registracija():
 
                 novi_nalog = KorisnickiNalog(
                     korisnicko_ime=email,
-                    lozinka_naloga=generate_password_hash(lozinka),
+                    lozinka_naloga=nova_lozinka,
                     uloga="klijent",
                     sifra_klijenta=novi_klijent.sifra_klijenta
                 )
@@ -163,10 +163,7 @@ def stranica_zaposleni():
 def profil():
     if session.get("uloga") != "klijent":
         return redirect(url_for("login"))
-
-
-
-
+    
     klijent = Klijenti.query.get(session["sifra_klijenta"])
     if klijent is None:
         return redirect(url_for("login"))
@@ -196,13 +193,18 @@ def profil():
 
         db.session.commit()
 
-        return render_template(
-            "profil.html",
-            klijent=klijent,
-            poruka="Podaci profila su uspesno izmenjeni."
-        )
+        return redirect (url_for("stranica_klijenta"))
 
     return render_template("profil.html", klijent=klijent)
 if __name__ == "__main__":
     app.run(debug=True)
+
+@app.route("/usluge")
+def usluge():
+    sve_usluge = db.session.scalars(db.select(Usluge)).all()
+
+    return render_template(
+        "usluge.html",
+        usluge=sve_usluge
+    )    
 
