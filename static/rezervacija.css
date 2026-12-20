@@ -1,0 +1,312 @@
+/* OSNOVNA PODESAVANJA */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f2;
+    color: #263b32;
+    min-height: 100vh;
+    padding: 60px 25px 80px;
+}
+
+
+/* GLAVNI NASLOV */
+
+h1 {
+    max-width: 850px;
+    margin: 0 auto 40px;
+    color: #263b32;
+    font-size: 38px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+
+/* PODNASLOVI */
+
+h2 {
+    color: #255e66;
+    font-size: 23px;
+    margin: 30px auto 20px;
+    max-width: 850px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e3f3f5;
+}
+
+h3 {
+    color: #255e66;
+    font-size: 17px;
+    margin: 25px 0 12px;
+}
+
+
+/* TEKST */
+
+p {
+    color: #748078;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+
+/* GLAVNE KARTICE - FORME */
+
+form {
+    max-width: 850px;
+    width: 100%;
+    margin: 0 auto 30px;
+    padding: 35px;
+
+    background-color: #ffffff;
+    border-radius: 14px;
+    border: 1px solid rgba(37, 94, 102, 0.06);
+
+    box-shadow: 0 5px 20px rgba(37, 94, 102, 0.05);
+}
+
+
+/* NASLOVI UNUTAR FORME */
+
+form h2 {
+    margin-top: 5px;
+    margin-bottom: 22px;
+}
+
+
+/* POLJA ZA UNOS */
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    margin-top: 9px;
+    margin-bottom: 22px;
+
+    background-color: #ffffff;
+    color: #263b32;
+
+    border: 1px solid #dce6e3;
+    border-radius: 7px;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+
+    transition: 0.2s;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #3ea8c9;
+    box-shadow: 0 0 0 3px rgba(62, 168, 201, 0.12);
+}
+
+
+/* OZNAKE POLJA */
+
+label {
+    color: #263b32;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+
+/* RADIO I CHECKBOX */
+
+input[type="radio"],
+input[type="checkbox"] {
+    accent-color: #3ea8c9;
+    width: 17px;
+    height: 17px;
+    vertical-align: middle;
+    margin-right: 7px;
+    cursor: pointer;
+}
+
+
+/* KARTICE USLUGA */
+
+.usluge-lista {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin: 20px 0 25px;
+}
+
+.usluga-item {
+    background-color: #ffffff;
+    padding: 25px;
+
+    border: 1px solid rgba(37, 94, 102, 0.10);
+    border-radius: 14px;
+
+    box-shadow: 0 5px 20px rgba(37, 94, 102, 0.04);
+
+    transition: 0.25s;
+}
+
+.usluga-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(37, 94, 102, 0.10);
+    border-color: #48badd;
+}
+
+.usluga-item label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #255e66;
+    font-size: 15px;
+    font-weight: bold;
+
+    margin-bottom: 14px;
+}
+
+.usluga-item p {
+    color: #748078;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+
+/* DUGMAD */
+
+button {
+    display: inline-block;
+    padding: 13px 27px;
+    margin-top: 20px;
+
+    background-color: #3ea8c9;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 7px;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+button:hover {
+    background-color: #255e66;
+}
+
+
+/* PREGLED REZERVACIJE */
+
+body > h2,
+body > h3,
+body > p {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+body > p {
+    padding: 0 5px;
+}
+
+
+/* SLOBODNI TERMINI */
+
+form label:has(input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    margin: 8px 12px 8px 0;
+    padding: 10px 15px;
+
+    background-color: #e3f3f5;
+    border: 1px solid #d2e9ed;
+    border-radius: 7px;
+
+    color: #255e66;
+    transition: 0.2s;
+}
+
+form label:has(input[type="radio"]):hover {
+    background-color: #d5edf2;
+    border-color: #3ea8c9;
+}
+
+
+/* TABLETI */
+
+@media (max-width: 800px) {
+
+    body {
+        padding: 45px 20px 60px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    form {
+        padding: 28px;
+    }
+
+    .usluge-lista {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* MOBILNI TELEFONI */
+
+@media (max-width: 550px) {
+
+    body {
+        padding: 35px 15px 45px;
+    }
+
+    h1 {
+        font-size: 29px;
+        margin-bottom: 30px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    form {
+        padding: 22px 18px;
+    }
+
+    .usluga-item {
+        padding: 20px;
+    }
+
+    button {
+        width: 100%;
+    }
+
+}
+
+/* Uklanjanje strelica iz numeričkih polja */
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

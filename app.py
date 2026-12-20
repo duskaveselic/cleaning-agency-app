@@ -2,9 +2,10 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.utils import secure_filename
 import os
 from sqlalchemy import URL
-from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije
+from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije, Rezervacije, Prostor, KlijentProstor
 from werkzeug.security import generate_password_hash, check_password_hash
 from decimal import Decimal, InvalidOperation
+from datetime import datetime, time, timedelta, date
 
 
 app = Flask(__name__)
@@ -176,14 +177,82 @@ def odjava():
 
 
 # STRANICA KLIJENTA
-
 @app.route("/stranica-klijenta")
 def stranica_klijenta():
     if session.get("uloga") != "klijent":
         return redirect(url_for("login"))
 
-    return render_template("stranica_klijenta.html")
+    # Preuzimanje prostora prijavljenog klijenta
+    prostori = db.session.scalars(
+        db.select(Prostor).join(
+            KlijentProstor,
+            Prostor.sifra_prostora == KlijentProstor.sifra_prostora
+        ).where(
+            KlijentProstor.sifra_klijenta == session.get("sifra_klijenta")
+        )
+    ).all()
 
+    return render_template(
+        "stranica_klijenta.html",
+        prostori=prostori
+    )
+
+# DODAVANJE PROSTORA KLIJENTA
+
+@app.route("/dodaj-prostor", methods=["GET", "POST"])
+def dodaj_prostor():
+
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        adresa = request.form.get("adresa_prostora", "").strip()
+        povrsina = request.form.get("povrsina", "").strip()
+        tip = request.form.get("tip_prostora", "").strip()
+
+        if not adresa or not povrsina or not tip:
+            return render_template(
+                "dodaj_prostor.html",
+                greska="Popunite sva polja."
+            )
+
+        try:
+            povrsina = float(povrsina)
+
+            if povrsina <= 0:
+                raise ValueError
+
+        except ValueError:
+            return render_template(
+                "dodaj_prostor.html",
+                greska="Površina mora biti broj veći od nule."
+            )
+
+        # Kreiranje novog prostora
+        novi_prostor = Prostor(
+            adresa_prostora=adresa,
+            povrsina=povrsina,
+            tip_prostora=tip
+        )
+
+        db.session.add(novi_prostor)
+
+        # Dobijanje šifre novog prostora
+        db.session.flush()
+
+        # Povezivanje prostora sa klijentom
+        veza = KlijentProstor(
+            sifra_klijenta=session.get("sifra_klijenta"),
+            sifra_prostora=novi_prostor.sifra_prostora
+        )
+
+        db.session.add(veza)
+        db.session.commit()
+
+        return redirect(url_for("stranica_klijenta"))
+
+    return render_template("dodaj_prostor.html")
 
 # STRANICA ZAPOSLENOG
 
@@ -650,5 +719,399 @@ def dodaj_zaposlenog():
     )
 
 
+if __name__ == "__main__":
+    app.run(debug=True)
+
+# KREIRANJE REZERVACIJE
+
+@app.route("/rezervacija", methods=["GET", "POST"])
+def rezervacija():
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    # Šifra trenutno prijavljenog klijenta
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Učitavanje prostora koji pripadaju klijentu
+    prostori = db.session.scalars(
+        db.select(Prostor).join(
+            KlijentProstor,
+            Prostor.sifra_prostora == KlijentProstor.sifra_prostora
+        ).where(
+            KlijentProstor.sifra_klijenta == sifra_klijenta
+        )
+    ).all()
+
+    # Učitavanje aktivnih usluga
+    usluge = db.session.scalars(
+        db.select(Usluge).where(Usluge.aktivna == True)
+    ).all()
+
+    if request.method == "POST":
+
+        # Preuzimanje izabranih usluga
+        izabrane_sifre = request.form.getlist("usluge")
+
+        if not izabrane_sifre:
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                greska="Morate izabrati bar jednu uslugu."
+            )
+
+        # Provera da li su šifre usluga ispravni brojevi
+        try:
+            izabrane_sifre = [int(sifra) for sifra in izabrane_sifre]
+        except ValueError:
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                greska="Izabrane usluge nisu ispravne."
+            )
+
+        # Učitavanje izabranih aktivnih usluga iz baze
+        izabrane_usluge = db.session.scalars(
+            db.select(Usluge).where(
+                Usluge.sifra_usluge.in_(izabrane_sifre),
+                Usluge.aktivna == True
+            )
+        ).all()
+
+        # Provera da li su sve izabrane usluge dostupne
+        if len(izabrane_usluge) != len(izabrane_sifre):
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                greska="Neka od izabranih usluga nije dostupna."
+            )
+        
+        # Preuzimanje izabranog datuma
+        datum_unosa = request.form.get("datum_usluge", "").strip()
+        try:
+            datum_usluge = datetime.strptime(
+                datum_unosa, "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                greska="Unesite ispravan datum."
+            )   
+
+        # Provera izbora prostora
+        izbor_prostora = request.form.get("izbor_prostora")
+
+        if izbor_prostora == "postojeci":
+
+            # Preuzimanje šifre postojećeg prostora
+            try:
+                sifra_prostora = int(request.form.get("sifra_prostora"))
+            except (ValueError, TypeError):
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    greska="Izaberite ispravan prostor."
+                )
+
+            # Provera da li prostor pripada prijavljenom klijentu
+            izabrani_prostor = db.session.scalar(
+                db.select(Prostor).join(
+                    KlijentProstor,
+                    Prostor.sifra_prostora == KlijentProstor.sifra_prostora
+                ).where(
+                    KlijentProstor.sifra_klijenta == sifra_klijenta,
+                    Prostor.sifra_prostora == sifra_prostora
+                )
+            )
+
+            if izabrani_prostor is None:
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    greska="Izabrani prostor ne postoji ili ne pripada vašem nalogu."
+                )
+
+            novi_prostor = None
+
+        elif izbor_prostora == "novi":
+
+            # Preuzimanje podataka o novom prostoru
+            adresa = request.form.get("adresa_prostora", "").strip()
+            povrsina = request.form.get("povrsina", "").strip()
+            tip = request.form.get("tip_prostora", "").strip()
+
+            # Provera obaveznih polja
+            if not adresa or not povrsina or not tip:
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    greska="Popunite sve podatke o prostoru."
+                )
+
+            # Provera površine
+            try:
+                povrsina = float(povrsina)
+
+                if povrsina <= 0:
+                    raise ValueError
+
+            except ValueError:
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    greska="Površina mora biti broj veći od nule."
+                )
+
+            # Priprema podataka o novom prostoru
+            novi_prostor = {
+                "adresa_prostora": adresa,
+                "povrsina": povrsina,
+                "tip_prostora": tip
+            }
+
+            izabrani_prostor = None
+
+        else:
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                greska="Izaberite prostor za rezervaciju."
+            )
+        
+        # Učitavanje postojećih rezervacija za izabrani prostor i datum
+        rezervacije = []
+
+        if izabrani_prostor is not None:
+            rezervacije = db.session.scalars(
+                db.select(Rezervacije).where(
+                Rezervacije.sifra_prostora == izabrani_prostor.sifra_prostora,
+                Rezervacije.datum_usluge == datum_usluge
+                )
+            ).all()
+
+        # Izračunavanje zauzetih vremenskih intervala
+        zauzeti_intervali = []
+
+        for rezervacija_postojeca in rezervacije:
+
+            stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije ==
+                rezervacija_postojeca.sifra_rezervacije
+                )
+            ).all()
+
+            trajanje = 0
+
+            for stavka in stavke:
+                usluga = db.session.get(Usluge, stavka.sifra_usluge)
+
+                if usluga:
+                    trajanje += usluga.trajanje_usluge
+
+            pocetak = datetime.combine(
+                datum_usluge,
+                rezervacija_postojeca.vreme_usluge
+            )
+
+            kraj = pocetak + timedelta(minutes=trajanje)
+
+            zauzeti_intervali.append((pocetak, kraj))
+
+        # Izračunavanje ukupnog trajanja izabranih usluga
+        ukupno_trajanje = sum(
+            usluga.trajanje_usluge for usluga in izabrane_usluge
+        )
+
+        # Pronalaženje slobodnih termina
+        slobodni_termini = []
+
+        pocetak_radnog_vremena = datetime.combine(
+            datum_usluge, time(8, 0)
+        )
+
+        kraj_radnog_vremena = datetime.combine(
+            datum_usluge, time(18, 0)
+        )
+
+        termin = pocetak_radnog_vremena
+
+        while termin < kraj_radnog_vremena:
+
+            kraj_termina = termin + timedelta(minutes=ukupno_trajanje)
+
+            if kraj_termina <= kraj_radnog_vremena:
+
+                zauzet = False
+
+                for zauzet_pocetak, zauzet_kraj in zauzeti_intervali:
+
+                    if termin < zauzet_kraj and kraj_termina > zauzet_pocetak:
+                        zauzet = True
+                        break
+
+                if not zauzet:
+                    slobodni_termini.append(termin.strftime("%H:%M"))
+
+            termin += timedelta(minutes=30)
+
+        # Završna potvrda i čuvanje rezervacije
+        if request.form.get("korak") == "3":
+
+            # Preuzimanje izabranog vremena
+            vreme_unosa = request.form.get("vreme_usluge", "").strip()
+
+            # Ponovna provera dostupnosti termina
+            if vreme_unosa not in slobodni_termini:
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    izabrane_usluge=izabrane_usluge,
+                    izabrani_prostor=izabrani_prostor,
+                    novi_prostor=novi_prostor,
+                    slobodni_termini=slobodni_termini,
+                    korak=2,
+                    greska="Izabrani termin više nije dostupan. Izaberite drugi termin."
+                )
+
+            # Pretvaranje vremena u Python time objekat
+            vreme_usluge = datetime.strptime(
+                vreme_unosa, "%H:%M"
+            ).time()
+
+            try:
+                # Čuvanje novog prostora
+                if novi_prostor is not None:
+
+                    prostor = Prostor(
+                        adresa_prostora=novi_prostor["adresa_prostora"],
+                        povrsina=novi_prostor["povrsina"],
+                        tip_prostora=novi_prostor["tip_prostora"]
+                    )
+
+                    db.session.add(prostor)
+                    db.session.flush()
+
+                    sifra_prostora = prostor.sifra_prostora
+
+                    # Povezivanje prostora sa klijentom
+                    veza = KlijentProstor(
+                        sifra_klijenta=sifra_klijenta,
+                        sifra_prostora=sifra_prostora
+                    )
+
+                    db.session.add(veza)
+
+                else:
+                    sifra_prostora = izabrani_prostor.sifra_prostora
+
+                # Kreiranje rezervacije
+                nova_rezervacija = Rezervacije(
+                    sifra_prostora=sifra_prostora,
+                    datum_rezervacije=date.today(),
+                    datum_usluge=datum_usluge,
+                    vreme_usluge=vreme_usluge,
+                    status_rezervacije="Na čekanju"
+                )
+
+                db.session.add(nova_rezervacija)
+                db.session.flush()
+
+                # Čuvanje izabranih usluga
+                for usluga in izabrane_usluge:
+
+                    stavka = StavkeRezervacije(
+                        sifra_rezervacije=nova_rezervacija.sifra_rezervacije,
+                        sifra_usluge=usluga.sifra_usluge
+                    )
+
+                    db.session.add(stavka)
+
+                # Čuvanje svih promena u bazi
+                db.session.commit()
+
+            except Exception:
+                db.session.rollback()
+
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    greska="Došlo je do greške prilikom čuvanja rezervacije."
+                )
+
+            # Povratak na stranicu klijenta nakon uspešnog čuvanja
+            return redirect(url_for("stranica_klijenta"))    
+
+        # Provera da li je klijent izabrao slobodan termin
+        if request.form.get("korak") == "2":
+
+            vreme_unosa = request.form.get("vreme_usluge", "").strip()
+
+            if vreme_unosa not in slobodni_termini:
+                return render_template(
+                    "rezervacija.html",
+                    usluge=usluge,
+                    prostori=prostori,
+                    izabrane_usluge=izabrane_usluge,
+                    izabrani_prostor=izabrani_prostor,
+                    novi_prostor=novi_prostor,
+                    slobodni_termini=slobodni_termini,
+                    korak=2,
+                    greska="Izabrani termin više nije dostupan. Izaberite drugi termin."
+                )
+
+            # Pretvaranje izabranog vremena u Python time objekat
+            vreme_usluge = datetime.strptime(
+                vreme_unosa, "%H:%M"
+            ).time()
+
+            # Prikaz podataka za završnu potvrdu
+            return render_template(
+                "rezervacija.html",
+                usluge=usluge,
+                prostori=prostori,
+                izabrane_usluge=izabrane_usluge,
+                izabrani_prostor=izabrani_prostor,
+                novi_prostor=novi_prostor,
+                datum_usluge=datum_usluge,
+                vreme_usluge=vreme_usluge,
+                ukupno_trajanje=ukupno_trajanje,
+                korak=3
+            )
+
+        # Prikaz slobodnih termina
+        return render_template(
+            "rezervacija.html",
+            usluge=usluge,
+            prostori=prostori,
+            izabrane_usluge=izabrane_usluge,
+            izabrani_prostor=izabrani_prostor,
+            novi_prostor=novi_prostor,
+            slobodni_termini=slobodni_termini,
+            korak=2
+        ) 
+
+    # Prikaz forme prilikom prvog otvaranja stranice
+    return render_template(
+        "rezervacija.html",
+        usluge=usluge,
+        prostori=prostori,
+        korak=2
+    )
+
+print(app.url_map)
 if __name__ == "__main__":
     app.run(debug=True)

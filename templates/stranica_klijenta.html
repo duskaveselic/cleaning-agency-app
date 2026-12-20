@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 <head>
@@ -50,6 +49,17 @@
                 <a href="#prostori" class="card-link">Pogledajte više →</a>
             </article>
 
+            <article class="dashboard-card">
+               <div class="card-icon">✚</div>
+               <h3>Kreiraj rezervaciju</h3>
+               <p>
+                   Izaberite željene usluge, datum i dostupan termin za čišćenje vašeg prostora.
+               </p>
+               <a href="{{ url_for('rezervacija') }}" class="card-link">
+                   Rezervišite termin →
+              </a>
+            </article>
+
 
             <article class="dashboard-card">
                 <div class="card-icon">▣</div>
@@ -59,19 +69,6 @@
                 </p>
                 <a href="#rezervacije" class="card-link">Pogledajte više →</a>
             </article>
-
-
-            <article class="dashboard-card">
-                <div class="card-icon">✧</div>
-                <h3>Usluge</h3>
-                <p>
-                    Pogledajte usluge čišćenja koje agencija nudi.
-                </p>
-                <a href="{{ url_for('pocetna') }}#usluge" class="card-link">
-                    Pogledajte usluge →
-                </a>
-            </article>
-
 
             <article class="dashboard-card">
                 <div class="card-icon">♙</div>
