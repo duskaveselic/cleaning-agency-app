@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upravljanje uslugama | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_usluge.css') }}">
+</head>
+
+<body>
+
+    <header class="admin-header">
+        <a href="#" class="brand-logo">
+            <span class="logo-icon">10</span>
+            <span>Čista desetka</span>
+        </a>
+
+        <div class="admin-label">
+            Administratorski panel
+        </div>
+    </header>
+
+    <main class="admin-container">
+
+        <div class="page-heading">
+            <div>
+                <p class="section-label">ADMINISTRACIJA</p>
+                <h1>Upravljanje uslugama</h1>
+                <p class="page-description">
+                    Dodajte nove usluge, izmenite postojeće informacije
+                    ili uklonite usluge iz ponude.
+                </p>
+            </div>
+
+            <a href="{{ url_for('dodaj_uslugu_stranica') }}" class="add-button">
+                + Dodaj novu uslugu
+            </a>
+        </div>
+
+        
+<section class="services-list">
+
+    {% for usluga in usluge %}
+
+    <article class="service-card">
+
+        <div class="service-image">
+
+            {% if usluga.slika_usluge %}
+                <img src="{{ url_for('static', filename='slike_usluga/' + usluga.slika_usluge) }}"
+                     alt="{{ usluga.naziv_usluge }}">
+            {% else %}
+                <div class="no-image">
+                    Nema fotografije
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="service-content">
+
+            <h2>{{ usluga.naziv_usluge }}</h2>
+
+            {% if usluga.aktivna %}
+    <span class="status-aktivna">Aktivna</span>
+{% else %}
+    <span class="status-neaktivna">Deaktivirana</span>
+{% endif %}
+
+            <p class="service-description">
+                {{ usluga.opis_usluge or "Opis usluge nije unet." }}
+            </p>
+
+            <div class="service-details">
+
+                <div>
+                    <span>Cena</span>
+                    <strong>{{ "%.2f"|format(usluga.cena_usluge|float) }} RSD</strong>
+                </div>
+
+                <div>
+                    <span>Trajanje</span>
+                    <strong>{{ usluga.trajanje_usluge }} min</strong>
+                </div>
+
+            </div>
+
+            <div class="card-actions">
+
+    <a href="{{ url_for('izmeni_uslugu_stranica', sifra_usluge=usluga.sifra_usluge) }}"
+       class="edit-button">
+        Izmeni
+    </a>
+
+    {% if usluga.aktivna %}
+
+        <form action="{{ url_for('obrisi_uslugu', sifra_usluge=usluga.sifra_usluge) }}"
+              method="POST"
+              onsubmit="return confirm('Da li želite da deaktivirate ovu uslugu?');">
+
+            <button type="submit" class="delete-button">
+                Deaktiviraj
+            </button>
+        </form>
+
+    {% else %}
+
+        <form action="{{ url_for('aktiviraj_uslugu', sifra_usluge=usluga.sifra_usluge) }}"
+              method="POST">
+
+            <button type="submit" class="activate-button">
+    Aktiviraj
+</button>
+        </form>
+
+    {% endif %}
+
+</div>
+        </div>
+
+    </article>
+
+    {% else %}
+
+    <p class="empty-message">Trenutno nema dodatih usluga.</p>
+
+    {% endfor %}
+
+</section>
+
+
+        <a href="{{ url_for('stranica_admin') }}" class="back-link">← Nazad na administratorsku stranu</a>
+
+    </main>
+
+</body>
+</html>
