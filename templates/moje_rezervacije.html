@@ -80,7 +80,35 @@
 
                     </div>
 
+                    {% if podatak.rezervacija.status_rezervacije != "Otkazana" %}
+
+                        <form method="POST"
+                              action="{{ url_for('otkazi_rezervaciju', sifra_rezervacije=podatak.rezervacija.sifra_rezervacije) }}">
+
+                            <button type="submit"
+                                    onclick="return confirm('Da li ste sigurni da želite da otkažete rezervaciju?')">
+                                Otkaži rezervaciju
+                            </button>
+
+                        </form>
+
+                        {% if podatak.rezervacija.izmenjena %}
+                        <p>Rezervacija je izmenjena.</p>
+                        {% endif %}
+
+                        <a href="{{ url_for('izmeni_rezervaciju',
+                        sifra_rezervacije=podatak.rezervacija.sifra_rezervacije) }}">
+                            Izmeni rezervaciju
+                        </a>
+
+                    {% else %}
+
+                        <p>Ova rezervacija je otkazana.</p>
+
+                    {% endif %}
+
                 </div>
+
 
             {% endfor %}
 

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Izmena rezervacije</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='izmena_rezervacije.css') }}">
+</head>
+<body>
+
+    <h1>Izmena rezervacije</h1>
+
+    {% if greska %}
+        <p>{{ greska }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <h2>Izbor datuma</h2>
+
+        <label for="datum_usluge">Datum čišćenja:</label>
+
+        <input
+            type="date"
+            id="datum_usluge"
+            name="datum_usluge"
+            value="{{ rezervacija.datum_usluge.strftime('%Y-%m-%d') }}"
+            required
+        >
+
+        <h2>Izbor vremena</h2>
+
+        <label for="vreme_usluge">Vreme čišćenja:</label>
+
+        <input
+            type="time"
+            id="vreme_usluge"
+            name="vreme_usluge"
+            value="{{ rezervacija.vreme_usluge.strftime('%H:%M') }}"
+            step="1800"
+            required
+        >
+
+        <h2>Izbor usluga</h2>
+
+        {% for usluga in usluge %}
+
+            <div>
+                <label>
+                    <input
+                        type="checkbox"
+                        name="usluge"
+                        value="{{ usluga.sifra_usluge }}"
+                        {% if usluga.sifra_usluge in postojece_sifre %}
+                            checked
+                        {% endif %}
+                    >
+
+                    {{ usluga.naziv_usluge }}
+                </label>
+
+                <p>{{ usluga.opis_usluge }}</p>
+                <p>Cena: {{ usluga.cena_usluge }} RSD</p>
+                <p>Trajanje: {{ usluga.trajanje_usluge }} minuta</p>
+            </div>
+
+        {% else %}
+            <p>Trenutno nema dostupnih usluga.</p>
+        {% endfor %}
+
+        <button type="submit">Sačuvaj izmene</button>
+
+    </form>
+
+    <a href="{{ url_for('moje_rezervacije') }}">
+        Nazad na moje rezervacije
+    </a>
+
+</body>
+</html>

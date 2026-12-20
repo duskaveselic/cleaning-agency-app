@@ -928,6 +928,15 @@ def rezervacija():
                 greska="Morate izabrati bar jednu uslugu."
             )
 
+        # Provera da li je ista usluga izabrana više puta
+        if len(izabrane_sifre) != len(set(izabrane_sifre)):
+            return render_template(
+            "rezervacija.html",
+            usluge=usluge,
+            prostori=prostori,
+            greska="Ista usluga ne može biti izabrana više puta."
+    )
+
         # Provera da li su šifre usluga ispravni brojevi
         try:
             izabrane_sifre = [int(sifra) for sifra in izabrane_sifre]
@@ -1330,6 +1339,283 @@ def moje_rezervacije():
         "moje_rezervacije.html",
         rezervacije=podaci_rezervacija
     )
+
+@app.route("/otkazi_rezervaciju/<int:sifra_rezervacije>", methods=["POST"])
+def otkazi_rezervaciju(sifra_rezervacije):
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    # Šifra trenutno prijavljenog klijenta
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Učitavanje rezervacije
+    rezervacija = db.session.get(
+        Rezervacije,
+        sifra_rezervacije
+    )
+
+    # Provera da li rezervacija postoji i pripada klijentu
+    if rezervacija is None or rezervacija.sifra_klijenta != sifra_klijenta:
+        return redirect(url_for("moje_rezervacije"))
+
+    # Provera da li je rezervacija već otkazana
+    if rezervacija.status_rezervacije == "Otkazana":
+        return redirect(url_for("moje_rezervacije"))
+
+    # Promena statusa rezervacije
+    rezervacija.status_rezervacije = "Otkazana"
+
+    # Čuvanje promena u bazi
+    db.session.commit()
+
+    return redirect(url_for("moje_rezervacije"))
+
+
+@app.route("/izmeni_rezervaciju/<int:sifra_rezervacije>", methods=["GET", "POST"])
+def izmeni_rezervaciju(sifra_rezervacije):
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Učitavanje rezervacije
+    rezervacija = db.session.get(Rezervacije, sifra_rezervacije)
+
+    # Provera da li rezervacija postoji i pripada klijentu
+    if rezervacija is None or rezervacija.sifra_klijenta != sifra_klijenta:
+        return redirect(url_for("moje_rezervacije"))
+
+    # Otkazane rezervacije ne mogu da se menjaju
+    if rezervacija.status_rezervacije == "Otkazana":
+        return redirect(url_for("moje_rezervacije"))
+
+    # Provera roka od 24 sata
+    prvobitni_termin = datetime.combine(
+        rezervacija.datum_usluge,
+        rezervacija.vreme_usluge
+    )
+
+    if prvobitni_termin - datetime.now() < timedelta(hours=24):
+        return redirect(url_for("moje_rezervacije"))
+
+    # Učitavanje aktivnih usluga
+    usluge = db.session.scalars(
+        db.select(Usluge).where(Usluge.aktivna == True)
+    ).all()
+
+    # Učitavanje trenutno izabranih usluga
+    postojece_stavke = db.session.scalars(
+        db.select(StavkeRezervacije).where(
+            StavkeRezervacije.sifra_rezervacije == sifra_rezervacije
+        )
+    ).all()
+
+    postojece_sifre = [
+        stavka.sifra_usluge for stavka in postojece_stavke
+    ]
+
+    if request.method == "POST":
+
+        # Preuzimanje izabranih usluga
+        izabrane_sifre = request.form.getlist("usluge")
+
+        if not izabrane_sifre:
+            if len(izabrane_sifre) != len(set(izabrane_sifre)):
+                return render_template(
+                    "izmena_rezervacije.html",
+                    rezervacija=rezervacija,
+                    usluge=usluge,
+                    postojece_sifre=postojece_sifre,
+                    greska="Morate izabrati bar jednu uslugu."
+            )
+
+        try:
+            izabrane_sifre = [int(sifra) for sifra in izabrane_sifre]
+        except ValueError:
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Izabrane usluge nisu ispravne."
+            )
+
+        # Provera dostupnosti izabranih usluga
+        izabrane_usluge = db.session.scalars(
+            db.select(Usluge).where(
+                Usluge.sifra_usluge.in_(izabrane_sifre),
+                Usluge.aktivna == True
+            )
+        ).all()
+
+        if len(izabrane_usluge) != len(set(izabrane_sifre)):
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Neka od izabranih usluga nije dostupna."
+            )
+
+        # Preuzimanje novog datuma
+        datum_unosa = request.form.get("datum_usluge", "").strip()
+
+        try:
+            novi_datum = datetime.strptime(
+                datum_unosa, "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Unesite ispravan datum."
+            )
+
+        # Preuzimanje novog vremena
+        vreme_unosa = request.form.get("vreme_usluge", "").strip()
+
+        try:
+            novo_vreme = datetime.strptime(
+                vreme_unosa, "%H:%M"
+            ).time()
+        except ValueError:
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Izaberite ispravno vreme."
+            )
+
+        # Ukupno trajanje novih usluga
+        ukupno_trajanje = sum(
+            usluga.trajanje_usluge for usluga in izabrane_usluge
+        )
+
+        # Učitavanje drugih rezervacija za isti prostor i datum
+        druge_rezervacije = db.session.scalars(
+            db.select(Rezervacije).where(
+                Rezervacije.sifra_prostora == rezervacija.sifra_prostora,
+                Rezervacije.datum_usluge == novi_datum,
+                Rezervacije.sifra_rezervacije != sifra_rezervacije,
+                Rezervacije.status_rezervacije != "Odbijena",
+                Rezervacije.status_rezervacije != "Otkazana"
+            )
+        ).all()
+
+        zauzeti_intervali = []
+
+        for druga_rezervacija in druge_rezervacije:
+
+            stavke = db.session.scalars(
+                db.select(StavkeRezervacije).where(
+                    StavkeRezervacije.sifra_rezervacije ==
+                    druga_rezervacija.sifra_rezervacije
+                )
+            ).all()
+
+            trajanje = 0
+
+            for stavka in stavke:
+                usluga = db.session.get(Usluge, stavka.sifra_usluge)
+
+                if usluga:
+                    trajanje += usluga.trajanje_usluge
+
+            pocetak = datetime.combine(
+                novi_datum,
+                druga_rezervacija.vreme_usluge
+            )
+
+            kraj = pocetak + timedelta(minutes=trajanje)
+
+            zauzeti_intervali.append((pocetak, kraj))
+
+        # Provera radnog vremena i zauzetosti termina
+        pocetak_termina = datetime.combine(novi_datum, novo_vreme)
+        kraj_termina = pocetak_termina + timedelta(
+            minutes=ukupno_trajanje
+        )
+
+        pocetak_radnog_vremena = datetime.combine(
+            novi_datum, time(8, 0)
+        )
+
+        kraj_radnog_vremena = datetime.combine(
+            novi_datum, time(18, 0)
+        )
+
+        if (
+            pocetak_termina < pocetak_radnog_vremena
+            or kraj_termina > kraj_radnog_vremena
+        ):
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Termin mora biti u okviru radnog vremena od 08:00 do 18:00."
+            )
+
+        for zauzet_pocetak, zauzet_kraj in zauzeti_intervali:
+            if pocetak_termina < zauzet_kraj and kraj_termina > zauzet_pocetak:
+                return render_template(
+                    "izmena_rezervacije.html",
+                    rezervacija=rezervacija,
+                    usluge=usluge,
+                    postojece_sifre=postojece_sifre,
+                    greska="Izabrani termin nije slobodan."
+                )
+
+        # Ažuriranje rezervacije i povezanih usluga
+        try:
+            db.session.execute(
+                db.delete(StavkeRezervacije).where(
+                    StavkeRezervacije.sifra_rezervacije ==
+                    sifra_rezervacije
+                )
+            )
+
+            rezervacija.datum_usluge = novi_datum
+            rezervacija.vreme_usluge = novo_vreme
+            rezervacija.izmenjena = True
+
+            for usluga in izabrane_usluge:
+                nova_stavka = StavkeRezervacije(
+                    sifra_rezervacije=sifra_rezervacije,
+                    sifra_usluge=usluga.sifra_usluge
+                )
+
+                db.session.add(nova_stavka)
+
+            db.session.commit()
+
+        except Exception:
+            db.session.rollback()
+
+            return render_template(
+                "izmena_rezervacije.html",
+                rezervacija=rezervacija,
+                usluge=usluge,
+                postojece_sifre=postojece_sifre,
+                greska="Došlo je do greške prilikom izmene rezervacije."
+            )
+
+        return redirect(url_for("moje_rezervacije"))
+
+    return render_template(
+        "izmena_rezervacije.html",
+        rezervacija=rezervacija,
+        usluge=usluge,
+        postojece_sifre=postojece_sifre
+    )
+
 
 
 # PREGLED PROSTORA KLIJENTA

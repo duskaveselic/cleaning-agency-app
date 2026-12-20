@@ -62,6 +62,7 @@ class Rezervacije(db.Model):
     datum_usluge = db.Column(db.Date)
     vreme_usluge = db.Column(db.Time)
     status_rezervacije = db.Column(db.String(225))
+    izmenjena = db.Column(db.Boolean, default=False, nullable=False)
 
 
 class StavkeRezervacije(db.Model):
