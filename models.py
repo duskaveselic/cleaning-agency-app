@@ -80,6 +80,44 @@ class StavkeRezervacije(db.Model):
     )
 
 
+class ZahteviIzmenaRezervacije(db.Model):
+    __tablename__ = "Zahtevi_izmena_rezervacije"
+
+    sifra_zahteva = db.Column(db.Integer, primary_key=True)
+
+    sifra_rezervacije = db.Column(
+        db.Integer,
+        db.ForeignKey("Rezervacije.sifra_rezervacije"),
+        nullable=False
+    )
+
+    datum_usluge = db.Column(db.Date, nullable=False)
+    vreme_usluge = db.Column(db.Time, nullable=False)
+
+    status_zahteva = db.Column(
+        db.String(225),
+        default="Na čekanju",
+        nullable=False
+    )
+
+
+class StavkeZahtevaIzmene(db.Model):
+    __tablename__ = "Stavke_zahteva_izmene"
+
+    sifra_zahteva = db.Column(
+        db.Integer,
+        db.ForeignKey("Zahtevi_izmena_rezervacije.sifra_zahteva"),
+        primary_key=True
+    )
+
+    sifra_usluge = db.Column(
+        db.Integer,
+        db.ForeignKey("Usluge.sifra_usluge"),
+        primary_key=True
+    )
+
+
+
 class Zaposleni(db.Model):
     __tablename__ = "Zaposleni"
 

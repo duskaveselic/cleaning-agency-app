@@ -80,6 +80,42 @@
 
                     </div>
 
+                    <!-- STATUS ZAHTEVA ZA IZMENU REZERVACIJE -->
+
+                    {% if podatak.zahtevi_izmena %}
+
+                        <div class="status-zahteva-izmena">
+
+                            <p><strong>Status zahteva za izmenu:</strong></p>
+
+                            {% for zahtev in podatak.zahtevi_izmena %}
+
+                                {% if zahtev.status_zahteva == "Na čekanju" %}
+
+                                    <p class="zahtev-na-cekanju">
+                                        Na čekanju – čeka se odoobrenje administratora.
+                                    </p>
+
+                                {% elif zahtev.status_zahteva == "Odobren" %}
+
+                                    <p class="zahtev-odobren">
+                                        Zahtev za izmenu je odobren.
+                                    </p>
+
+                                {% elif zahtev.status_zahteva == "Odbijen" %}
+
+                                    <p class="zahtev-odbijen">
+                                        Zahtev za izmenu je odbijen.
+                                    </p>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
                     {% if podatak.rezervacija.status_rezervacije != "Otkazana" %}
 
                         <form method="POST"

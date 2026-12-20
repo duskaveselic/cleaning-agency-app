@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 
@@ -36,6 +35,150 @@
             </p>
         </div>
 
+                <!-- ZAHTEVI ZA IZMENU REZERVACIJE -->
+
+        <section class="change-requests-section">
+
+            <h2>Zahtevi za izmenu rezervacije</h2>
+
+            {% if zahtevi_izmena %}
+
+                <div class="reservation-list">
+
+                    {% for podatak in zahtevi_izmena %}
+
+                        {% set zahtev = podatak.zahtev %}
+                        {% set r = podatak.rezervacija %}
+
+                        <article class="reservation-card">
+
+                            <div class="reservation-top">
+
+                                <h2>
+                                    Zahtev za izmenu rezervacije #{{ r.sifra_rezervacije }}
+                                </h2>
+
+                                <span class="status status-pending">
+                                    {{ zahtev.status_zahteva }}
+                                </span>
+
+                            </div>
+
+                            <div class="reservation-details">
+
+                                <div class="detail-section">
+                                    <h3>Klijent</h3>
+
+                                    {% if podatak.klijent %}
+                                        <p>
+                                            {{ podatak.klijent.ime }}
+                                            {{ podatak.klijent.prezime }}
+                                        </p>
+                                        <p>{{ podatak.klijent.telefon }}</p>
+                                        <p>{{ podatak.klijent.email }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="detail-section">
+                                    <h3>Prostor</h3>
+
+                                    {% if podatak.prostor %}
+                                        <p>{{ podatak.prostor.adresa_prostora }}</p>
+                                        <p>
+                                            Površina:
+                                            {{ podatak.prostor.povrsina }} m²
+                                        </p>
+                                        <p>
+                                            Tip:
+                                            {{ podatak.prostor.tip_prostora }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="detail-section">
+                                    <h3>Trenutni termin</h3>
+
+                                    <p>
+                                        {{ r.datum_usluge.strftime('%d.%m.%Y.') if r.datum_usluge else 'Nije navedeno' }}
+                                    </p>
+
+                                    <p>
+                                        {{ r.vreme_usluge.strftime('%H:%M') if r.vreme_usluge else 'Nije navedeno' }}
+                                    </p>
+                                </div>
+
+                                <div class="detail-section">
+                                    <h3>Predloženi novi termin</h3>
+
+                                    <p>
+                                        {{ zahtev.datum_usluge.strftime('%d.%m.%Y.') }}
+                                    </p>
+
+                                    <p>
+                                        {{ zahtev.vreme_usluge.strftime('%H:%M') }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="services-section">
+
+                                <h3>Predložene nove usluge</h3>
+
+                                {% if podatak.nove_usluge %}
+                                    <ul>
+                                        {% for usluga in podatak.nove_usluge %}
+                                            <li>{{ usluga.naziv_usluge }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p>Nema povezanih usluga.</p>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="admin-actions">
+
+                                <div class="action-buttons">
+
+                                    <form method="POST"
+                                          action="{{ url_for('odobri_zahtev_izmenu', sifra_zahteva=zahtev.sifra_zahteva) }}">
+
+                                        <button type="submit" class="approve-button">
+                                            Odobri izmenu
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('odbij_zahtev_izmenu', sifra_zahteva=zahtev.sifra_zahteva) }}">
+
+                                        <button type="submit" class="reject-button">
+                                            Odbij izmenu
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>Nema zahteva za izmenu na čekanju.</h3>
+                </div>
+
+            {% endif %}
+
+        </section>
+
         {% if rezervacije %}
 
             <div class="reservation-list">
@@ -57,6 +200,8 @@
                                     status-approved
                                 {% elif r.status_rezervacije == 'Odbijena' %}
                                     status-rejected
+                                {% elif r.status_rezervacije == 'Otkazana' %}
+                                    status-cancelled    
                                 {% endif %}">
                                 {{ r.status_rezervacije }}
                             </span>
@@ -244,6 +389,12 @@
                                 <p class="rejected-message">
                                     Ova rezervacija je odbijena.
                                 </p>
+
+                            {% elif r.status_rezervacije == "Otkazana" %}
+
+                                <p class="rejected-message">
+                                    Klijent je otkazao ovu rezervaciju.
+                                </p>    
 
                             {% endif %}
 

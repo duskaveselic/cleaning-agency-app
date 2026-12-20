@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.utils import secure_filename
 import os
 from sqlalchemy import URL
-from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije, Rezervacije, Prostor, KlijentProstor, IzvrsenjePosla, RasporedZaposlenih
+from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije, Rezervacije, Prostor, KlijentProstor, IzvrsenjePosla, RasporedZaposlenih, ZahteviIzmenaRezervacije, StavkeZahtevaIzmene
 from werkzeug.security import generate_password_hash, check_password_hash
 from decimal import Decimal, InvalidOperation
 from datetime import datetime, time, timedelta, date
@@ -596,10 +596,55 @@ def admin_rezervacije():
             "dodeljeni_zaposleni": dodeljeni_zaposleni
         })
 
+            # Učitavanje zahteva za izmenu koji čekaju odluku administratora
+    svi_zahtevi = ZahteviIzmenaRezervacije.query.filter_by(
+        status_zahteva="Na čekanju"
+    ).all()
+
+    podaci_zahteva = []
+
+    for zahtev in svi_zahtevi:
+
+        rezervacija = db.session.get(
+            Rezervacije,
+            zahtev.sifra_rezervacije
+        )
+
+        klijent = db.session.get(
+            Klijenti,
+            rezervacija.sifra_klijenta
+        )
+
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        # Učitavanje usluga koje je klijent izabrao u zahtevu
+        nove_usluge = db.session.scalars(
+            db.select(Usluge).join(
+                StavkeZahtevaIzmene,
+                Usluge.sifra_usluge ==
+                StavkeZahtevaIzmene.sifra_usluge
+            ).where(
+                StavkeZahtevaIzmene.sifra_zahteva ==
+                zahtev.sifra_zahteva
+            )
+        ).all()
+
+        podaci_zahteva.append({
+            "zahtev": zahtev,
+            "rezervacija": rezervacija,
+            "klijent": klijent,
+            "prostor": prostor,
+            "nove_usluge": nove_usluge
+        })
+
     return render_template(
         "admin_rezervacije.html",
         rezervacije=podaci_rezervacija,
-        zaposleni=aktivni_zaposleni
+        zaposleni=aktivni_zaposleni,
+        zahtevi_izmena=podaci_zahteva
     )
 
 
@@ -670,6 +715,158 @@ def odbij_rezervaciju(sifra_rezervacije):
         return redirect(url_for("admin_rezervacije"))
 
     rezervacija.status_rezervacije = "Odbijena"
+
+    db.session.commit()
+
+    return redirect(url_for("admin_rezervacije"))
+
+# ODOBRAVANJE ZAHTEVA ZA IZMENU REZERVACIJE
+
+@app.route(
+    "/admin/zahtevi-izmena/odobri/<int:sifra_zahteva>",
+    methods=["POST"]
+)
+def odobri_zahtev_izmenu(sifra_zahteva):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    zahtev = ZahteviIzmenaRezervacije.query.get_or_404(
+        sifra_zahteva
+    )
+
+    # Dozvoljeno je odobravanje samo zahteva na čekanju
+    if zahtev.status_zahteva != "Na čekanju":
+        return redirect(url_for("admin_rezervacije"))
+
+    rezervacija = db.session.get(
+        Rezervacije,
+        zahtev.sifra_rezervacije
+    )
+
+    if rezervacija is None:
+        return redirect(url_for("admin_rezervacije"))
+
+    try:
+        # Učitavanje usluga iz zahteva
+        stavke_zahteva = db.session.scalars(
+            db.select(StavkeZahtevaIzmene).where(
+                StavkeZahtevaIzmene.sifra_zahteva == sifra_zahteva
+            )
+        ).all()
+
+        izabrane_usluge = []
+
+        for stavka in stavke_zahteva:
+            usluga = db.session.get(
+                Usluge,
+                stavka.sifra_usluge
+            )
+
+            if usluga is None or not usluga.aktivna:
+                db.session.rollback()
+                return redirect(url_for("admin_rezervacije"))
+
+            izabrane_usluge.append(usluga)
+
+        # Provera da li je izabrana bar jedna usluga
+        if not izabrane_usluge:
+            db.session.rollback()
+            return redirect(url_for("admin_rezervacije"))
+
+        # Ukupno trajanje novih usluga
+        ukupno_trajanje = sum(
+            usluga.trajanje_usluge for usluga in izabrane_usluge
+        )
+
+        # Novi datum i vreme iz zahteva
+        novi_datum = zahtev.datum_usluge
+        novo_vreme = zahtev.vreme_usluge
+
+        # Provera radnog vremena od 08:00 do 18:00
+        pocetak_termina = datetime.combine(
+            novi_datum,
+            novo_vreme
+        )
+
+        kraj_termina = pocetak_termina + timedelta(
+            minutes=ukupno_trajanje
+        )
+
+        pocetak_radnog_vremena = datetime.combine(
+            novi_datum,
+            time(8, 0)
+        )
+
+        kraj_radnog_vremena = datetime.combine(
+            novi_datum,
+            time(18, 0)
+        )
+
+        if (
+            pocetak_termina < pocetak_radnog_vremena
+            or kraj_termina > kraj_radnog_vremena
+        ):
+            db.session.rollback()
+            return redirect(url_for("admin_rezervacije"))
+
+        # Brisanje prethodnih usluga rezervacije
+        stare_stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije ==
+                rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        for stavka in stare_stavke:
+            db.session.delete(stavka)
+
+        # Ažuriranje termina rezervacije
+        rezervacija.datum_usluge = novi_datum
+        rezervacija.vreme_usluge = novo_vreme
+        rezervacija.izmenjena = True
+
+        # Dodavanje novih usluga rezervaciji
+        for usluga in izabrane_usluge:
+            nova_stavka = StavkeRezervacije(
+                sifra_rezervacije=rezervacija.sifra_rezervacije,
+                sifra_usluge=usluga.sifra_usluge
+            )
+
+            db.session.add(nova_stavka)
+
+        # Promena statusa zahteva
+        zahtev.status_zahteva = "Odobren"
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return redirect(url_for("admin_rezervacije"))
+
+
+# ODBIJANJE ZAHTEVA ZA IZMENU REZERVACIJE
+
+@app.route(
+    "/admin/zahtevi-izmena/odbij/<int:sifra_zahteva>",
+    methods=["POST"]
+)
+def odbij_zahtev_izmenu(sifra_zahteva):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    zahtev = ZahteviIzmenaRezervacije.query.get_or_404(
+        sifra_zahteva
+    )
+
+    # Dozvoljeno je odbijanje samo zahteva na čekanju
+    if zahtev.status_zahteva != "Na čekanju":
+        return redirect(url_for("admin_rezervacije"))
+
+    zahtev.status_zahteva = "Odbijen"
 
     db.session.commit()
 
@@ -1329,10 +1526,18 @@ def moje_rezervacije():
             )
         ).all()
 
+        # Učitavanje zahteva za izmenu rezervacije
+        zahtevi_izmena = db.session.scalars(
+            db.select(ZahteviIzmenaRezervacije).where(
+                ZahteviIzmenaRezervacije.sifra_rezervacije == rezervacija.sifra_rezervacije
+            )
+        ).all()
+
         podaci_rezervacija.append({
             "rezervacija": rezervacija,
             "prostor": prostor,
-            "usluge": usluge
+            "usluge": usluge,
+            "zahtevi_izmena": zahtevi_izmena
         })
 
     return render_template(
@@ -1391,15 +1596,6 @@ def izmeni_rezervaciju(sifra_rezervacije):
 
     # Otkazane rezervacije ne mogu da se menjaju
     if rezervacija.status_rezervacije == "Otkazana":
-        return redirect(url_for("moje_rezervacije"))
-
-    # Provera roka od 24 sata
-    prvobitni_termin = datetime.combine(
-        rezervacija.datum_usluge,
-        rezervacija.vreme_usluge
-    )
-
-    if prvobitni_termin - datetime.now() < timedelta(hours=24):
         return redirect(url_for("moje_rezervacije"))
 
     # Učitavanje aktivnih usluga
@@ -1572,23 +1768,23 @@ def izmeni_rezervaciju(sifra_rezervacije):
                     postojece_sifre=postojece_sifre,
                     greska="Izabrani termin nije slobodan."
                 )
-
-        # Ažuriranje rezervacije i povezanih usluga
+            
+        # Kreiranje zahteva za izmenu rezervacije
         try:
-            db.session.execute(
-                db.delete(StavkeRezervacije).where(
-                    StavkeRezervacije.sifra_rezervacije ==
-                    sifra_rezervacije
-                )
+            zahtev = ZahteviIzmenaRezervacije(
+                sifra_rezervacije=sifra_rezervacije,
+                datum_usluge=novi_datum,
+                vreme_usluge=novo_vreme,
+                status_zahteva="Na čekanju"
             )
 
-            rezervacija.datum_usluge = novi_datum
-            rezervacija.vreme_usluge = novo_vreme
-            rezervacija.izmenjena = True
+            db.session.add(zahtev)
+            db.session.flush()
 
+            # Čuvanje usluga iz zahteva
             for usluga in izabrane_usluge:
-                nova_stavka = StavkeRezervacije(
-                    sifra_rezervacije=sifra_rezervacije,
+                nova_stavka = StavkeZahtevaIzmene(
+                    sifra_zahteva=zahtev.sifra_zahteva,
                     sifra_usluge=usluga.sifra_usluge
                 )
 
@@ -1604,11 +1800,12 @@ def izmeni_rezervaciju(sifra_rezervacije):
                 rezervacija=rezervacija,
                 usluge=usluge,
                 postojece_sifre=postojece_sifre,
-                greska="Došlo je do greške prilikom izmene rezervacije."
+                greska="Došlo je do greške prilikom slanja zahteva za izmenu."
             )
 
-        return redirect(url_for("moje_rezervacije"))
+        return redirect(url_for("moje_rezervacije"))    
 
+        
     return render_template(
         "izmena_rezervacije.html",
         rezervacija=rezervacija,

@@ -139,3 +139,45 @@
         font-size: 18px;
     }
 }
+
+/* STATUS ZAHTEVA ZA IZMENU REZERVACIJE */
+
+.status-zahteva-izmena {
+    margin-top: 18px;
+    padding: 14px;
+    border-top: 1px solid #dce6e5;
+}
+
+.status-zahteva-izmena p {
+    margin-bottom: 8px;
+}
+
+/* Zahtev na čekanju */
+
+.zahtev-na-cekanju {
+    color: #b8860b;
+    background-color: #fff3cd;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+/* Zahtev odobren */
+
+.zahtev-odobren {
+    color: #218838;
+    background-color: #d4edda;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+/* Zahtev odbijen */
+
+.zahtev-odbijen {
+    color: #c82333;
+    background-color: #f8d7da;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-weight: bold;
+}
