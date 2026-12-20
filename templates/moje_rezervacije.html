@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moje rezervacije</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Moje rezervacije</h1>
+
+    <p>Ovde možete pregledati svoje rezervacije i zakazane usluge.</p>
+
+    {% if rezervacije %}
+
+        {% for podatak in rezervacije %}
+
+            <div class="rezervacija-kartica">
+
+                <h2>Rezervacija broj {{ podatak.rezervacija.sifra_rezervacije }}</h2>
+
+                <p>
+                    <strong>Adresa prostora:</strong>
+                    {{ podatak.prostor.adresa_prostora }}
+                </p>
+
+                <p>
+                    <strong>Tip prostora:</strong>
+                    {{ podatak.prostor.tip_prostora }}
+                </p>
+
+                <p>
+                    <strong>Datum rezervacije:</strong>
+                    {{ podatak.rezervacija.datum_rezervacije }}
+                </p>
+
+                <p>
+                    <strong>Datum usluge:</strong>
+                    {{ podatak.rezervacija.datum_usluge }}
+                </p>
+
+                <p>
+                    <strong>Vreme usluge:</strong>
+                    {{ podatak.rezervacija.vreme_usluge }}
+                </p>
+
+                <p><strong>Izabrane usluge:</strong></p>
+
+                <ul>
+                    {% for usluga in podatak.usluge %}
+                        <li>{{ usluga.naziv_usluge }}</li>
+                    {% endfor %}
+                </ul>
+
+                <p>
+                    <strong>Status rezervacije:</strong>
+                    {{ podatak.rezervacija.status_rezervacije }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Trenutno nemate nijednu rezervaciju.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('stranica_klijenta') }}">Nazad na stranicu klijenta</a>
+
+</body>
+</html>

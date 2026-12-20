@@ -1020,6 +1020,7 @@ def rezervacija():
                 # Kreiranje rezervacije
                 nova_rezervacija = Rezervacije(
                     sifra_prostora=sifra_prostora,
+                    sifra_klijenta=sifra_klijenta,
                     datum_rezervacije=date.today(),
                     datum_usluge=datum_usluge,
                     vreme_usluge=vreme_usluge,
@@ -1112,6 +1113,55 @@ def rezervacija():
         korak=2
     )
 
-print(app.url_map)
+@app.route("/moje_rezervacije")
+def moje_rezervacije():
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    # Šifra trenutno prijavljenog klijenta
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Učitavanje rezervacija prijavljenog klijenta
+    rezervacije = db.session.scalars(
+        db.select(Rezervacije).where(
+            Rezervacije.sifra_klijenta == sifra_klijenta
+        )
+    ).all()
+
+    # Priprema podataka o prostoru i uslugama za svaku rezervaciju
+    podaci_rezervacija = []
+
+    for rezervacija in rezervacije:
+
+        # Učitavanje prostora
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        # Učitavanje usluga iz rezervacije
+        usluge = db.session.scalars(
+            db.select(Usluge).join(
+                StavkeRezervacije,
+                Usluge.sifra_usluge == StavkeRezervacije.sifra_usluge
+            ).where(
+                StavkeRezervacije.sifra_rezervacije ==
+                rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        podaci_rezervacija.append({
+            "rezervacija": rezervacija,
+            "prostor": prostor,
+            "usluge": usluge
+        })
+
+    return render_template(
+        "moje_rezervacije.html",
+        rezervacije=podaci_rezervacija
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

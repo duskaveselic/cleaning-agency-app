@@ -53,6 +53,11 @@ class Rezervacije(db.Model):
         db.Integer,
         db.ForeignKey("Prostor.sifra_prostora")
     )
+    sifra_klijenta = db.Column(
+        db.Integer,
+        db.ForeignKey("Klijenti.sifra_klijenta"),
+        nullable=True
+    )
     datum_rezervacije = db.Column(db.Date)
     datum_usluge = db.Column(db.Date)
     vreme_usluge = db.Column(db.Time)

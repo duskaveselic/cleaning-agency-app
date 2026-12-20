@@ -1,0 +1,141 @@
+.moje-rezervacije-container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.moje-rezervacije-container h1 {
+    color: #255e66;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.moje-rezervacije-container .subtitle {
+    color: #718184;
+    margin-bottom: 30px;
+}
+
+/* KARTICA REZERVACIJE */
+
+.rezervacija-kartica {
+    padding: 24px;
+    margin-bottom: 20px;
+    background-color: #f8faf9;
+    border: 1px solid #dce6e5;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.rezervacija-kartica:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.rezervacija-kartica h2 {
+    color: #255e66;
+    font-size: 20px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #dce6e5;
+}
+
+.rezervacija-kartica p {
+    color: #263b3e;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.rezervacija-kartica strong {
+    color: #255e66;
+}
+
+.rezervacija-kartica ul {
+    margin: 10px 0 18px 22px;
+    color: #263b3e;
+}
+
+.rezervacija-kartica li {
+    margin-bottom: 6px;
+}
+
+/* STATUS REZERVACIJE */
+
+.status-rezervacije {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #dce6e5;
+    font-weight: bold;
+}
+
+.status-tacka {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.status-prihvacena {
+    background-color: #28a745;
+}
+
+.status-na-cekanju {
+    background-color: #e6b800;
+}
+
+.status-u-toku {
+    background-color: #2196d2;
+}
+
+.status-zavrseno {
+    background-color: #263b3e;
+}
+
+/* PORUKA KADA NEMA REZERVACIJA */
+
+.nema-rezervacija {
+    color: #718184;
+    padding: 25px 0;
+}
+
+/* POVRATAK NA STRANICU KLIJENTA */
+
+.nazad-klijent {
+    display: inline-block;
+    margin-top: 15px;
+    color: #255e66;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nazad-klijent:hover {
+    color: #3ea8c9;
+}
+
+/* PRILAGOĐAVANJE TELEFONU */
+
+@media (max-width: 600px) {
+    .moje-rezervacije-container {
+        width: 94%;
+        padding: 22px;
+        margin: 25px auto;
+    }
+
+    .moje-rezervacije-container h1 {
+        font-size: 23px;
+    }
+
+    .rezervacija-kartica {
+        padding: 17px;
+    }
+
+    .rezervacija-kartica h2 {
+        font-size: 18px;
+    }
+}
