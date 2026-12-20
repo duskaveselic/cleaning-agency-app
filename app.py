@@ -197,63 +197,6 @@ def stranica_klijenta():
         prostori=prostori
     )
 
-# DODAVANJE PROSTORA KLIJENTA
-
-@app.route("/dodaj-prostor", methods=["GET", "POST"])
-def dodaj_prostor():
-
-    if session.get("uloga") != "klijent":
-        return redirect(url_for("login"))
-
-    if request.method == "POST":
-
-        adresa = request.form.get("adresa_prostora", "").strip()
-        povrsina = request.form.get("povrsina", "").strip()
-        tip = request.form.get("tip_prostora", "").strip()
-
-        if not adresa or not povrsina or not tip:
-            return render_template(
-                "dodaj_prostor.html",
-                greska="Popunite sva polja."
-            )
-
-        try:
-            povrsina = float(povrsina)
-
-            if povrsina <= 0:
-                raise ValueError
-
-        except ValueError:
-            return render_template(
-                "dodaj_prostor.html",
-                greska="Površina mora biti broj veći od nule."
-            )
-
-        # Kreiranje novog prostora
-        novi_prostor = Prostor(
-            adresa_prostora=adresa,
-            povrsina=povrsina,
-            tip_prostora=tip
-        )
-
-        db.session.add(novi_prostor)
-
-        # Dobijanje šifre novog prostora
-        db.session.flush()
-
-        # Povezivanje prostora sa klijentom
-        veza = KlijentProstor(
-            sifra_klijenta=session.get("sifra_klijenta"),
-            sifra_prostora=novi_prostor.sifra_prostora
-        )
-
-        db.session.add(veza)
-        db.session.commit()
-
-        return redirect(url_for("stranica_klijenta"))
-
-    return render_template("dodaj_prostor.html")
-
 # STRANICA ZAPOSLENOG
 
 @app.route("/stranica-za-zaposlene")
@@ -1162,6 +1105,84 @@ def moje_rezervacije():
         "moje_rezervacije.html",
         rezervacije=podaci_rezervacija
     )
+
+
+# PREGLED PROSTORA KLIJENTA
+
+@app.route("/moji_prostori")
+def moji_prostori():
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    # Šifra trenutno prijavljenog klijenta
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Učitavanje samo prostora povezanih sa prijavljenim klijentom
+    prostori = db.session.scalars(
+        db.select(Prostor).join(
+            KlijentProstor,
+            Prostor.sifra_prostora == KlijentProstor.sifra_prostora
+        ).where(
+            KlijentProstor.sifra_klijenta == sifra_klijenta
+        )
+    ).all()
+
+    return render_template(
+        "moji_prostori.html",
+        prostori=prostori
+    )
+
+
+# BRISANJE PROSTORA IZ LISTE KLIJENTA
+
+@app.route("/obrisi_prostor/<int:sifra_prostora>", methods=["POST"])
+def obrisi_prostor(sifra_prostora):
+
+    # Provera da li je korisnik prijavljeni klijent
+    if session.get("uloga") != "klijent":
+        return redirect(url_for("login"))
+
+    sifra_klijenta = session.get("sifra_klijenta")
+
+    # Provera da li prostor pripada listi prijavljenog klijenta
+    veza = db.session.get(
+        KlijentProstor,
+        (sifra_klijenta, sifra_prostora)
+    )
+
+    if veza is None:
+        return redirect(url_for("moji_prostori"))
+
+    # Uklanjanje veze između klijenta i prostora
+    db.session.delete(veza)
+
+    # Provera da li je prostor povezan sa nekim drugim klijentom
+    druga_veza = db.session.scalars(
+        db.select(KlijentProstor).where(
+            KlijentProstor.sifra_prostora == sifra_prostora
+        )
+    ).first()
+
+    # Provera da li prostor ima rezervacije
+    postoje_rezervacije = db.session.scalars(
+        db.select(Rezervacije).where(
+            Rezervacije.sifra_prostora == sifra_prostora
+        )
+    ).first()
+
+    # Ako nema drugih klijenata ni rezervacija, briše se i prostor
+    if druga_veza is None and postoje_rezervacije is None:
+        prostor = db.session.get(Prostor, sifra_prostora)
+
+        if prostor is not None:
+            db.session.delete(prostor)
+
+    db.session.commit()
+
+    return redirect(url_for("moji_prostori"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)

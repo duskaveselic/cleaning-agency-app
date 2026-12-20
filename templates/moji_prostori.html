@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moji prostori | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='moji_prostori.css') }}">
+</head>
+
+<body>
+
+    <main class="moji-prostori-container">
+
+        <h1>Moji prostori</h1>
+
+        <p class="subtitle">
+            Ovde možete pregledati prostore koje ste sačuvali
+            prilikom kreiranja rezervacija.
+        </p>
+
+        {% if prostori %}
+
+            <div class="prostori-lista">
+
+                {% for prostor in prostori %}
+
+                    <div class="prostor-kartica">
+
+                        <h2>{{ prostor.tip_prostora }}</h2>
+
+                        <p>
+                            <strong>Adresa:</strong>
+                            {{ prostor.adresa_prostora }}
+                        </p>
+
+                        <p>
+                            <strong>Površina:</strong>
+                            {{ prostor.povrsina }} m²
+                        </p>
+
+                        <form
+                            action="{{ url_for('obrisi_prostor', sifra_prostora=prostor.sifra_prostora) }}"
+                            method="POST"
+                            onsubmit="return confirm('Da li ste sigurni da želite da uklonite ovaj prostor iz svoje liste?');"
+                        >
+                            <button type="submit" class="obrisi-dugme">
+                                Obriši prostor
+                            </button>
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="nema-prostora">
+                Trenutno nemate sačuvanih prostora.
+            </p>
+
+        {% endif %}
+
+        <a href="{{ url_for('stranica_klijenta') }}" class="nazad-dugme">
+            ← Nazad na stranicu klijenta
+        </a>
+
+    </main>
+
+</body>
+</html>

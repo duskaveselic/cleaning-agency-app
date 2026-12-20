@@ -1,75 +1,102 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moje rezervacije</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='moje_rezervacije.css') }}">
 </head>
 <body>
 
-    <h1>Moje rezervacije</h1>
+    <div class="moje-rezervacije-container">
 
-    <p>Ovde možete pregledati svoje rezervacije i zakazane usluge.</p>
+        <h1>Moje rezervacije</h1>
 
-    {% if rezervacije %}
+        <p class="subtitle">
+            Ovde možete pregledati svoje rezervacije i zakazane usluge.
+        </p>
 
-        {% for podatak in rezervacije %}
+        {% if rezervacije %}
 
-            <div class="rezervacija-kartica">
+            {% for podatak in rezervacije %}
 
-                <h2>Rezervacija broj {{ podatak.rezervacija.sifra_rezervacije }}</h2>
+                <div class="rezervacija-kartica">
 
-                <p>
-                    <strong>Adresa prostora:</strong>
-                    {{ podatak.prostor.adresa_prostora }}
-                </p>
+                    <h2>
+                        Rezervacija broj {{ podatak.rezervacija.sifra_rezervacije }}
+                    </h2>
 
-                <p>
-                    <strong>Tip prostora:</strong>
-                    {{ podatak.prostor.tip_prostora }}
-                </p>
+                    <p>
+                        <strong>Adresa prostora:</strong>
+                        {{ podatak.prostor.adresa_prostora }}
+                    </p>
 
-                <p>
-                    <strong>Datum rezervacije:</strong>
-                    {{ podatak.rezervacija.datum_rezervacije }}
-                </p>
+                    <p>
+                        <strong>Tip prostora:</strong>
+                        {{ podatak.prostor.tip_prostora }}
+                    </p>
 
-                <p>
-                    <strong>Datum usluge:</strong>
-                    {{ podatak.rezervacija.datum_usluge }}
-                </p>
+                    <p>
+                        <strong>Datum rezervacije:</strong>
+                        {{ podatak.rezervacija.datum_rezervacije }}
+                    </p>
 
-                <p>
-                    <strong>Vreme usluge:</strong>
-                    {{ podatak.rezervacija.vreme_usluge }}
-                </p>
+                    <p>
+                        <strong>Datum usluge:</strong>
+                        {{ podatak.rezervacija.datum_usluge }}
+                    </p>
 
-                <p><strong>Izabrane usluge:</strong></p>
+                    <p>
+                        <strong>Vreme usluge:</strong>
+                        {{ podatak.rezervacija.vreme_usluge }}
+                    </p>
 
-                <ul>
-                    {% for usluga in podatak.usluge %}
-                        <li>{{ usluga.naziv_usluge }}</li>
-                    {% endfor %}
-                </ul>
+                    <p><strong>Izabrane usluge:</strong></p>
 
-                <p>
-                    <strong>Status rezervacije:</strong>
-                    {{ podatak.rezervacija.status_rezervacije }}
-                </p>
+                    <ul>
+                        {% for usluga in podatak.usluge %}
+                            <li>{{ usluga.naziv_usluge }}</li>
+                        {% endfor %}
+                    </ul>
 
-            </div>
+                    <div class="status-rezervacije">
 
-        {% endfor %}
+                        {% if podatak.rezervacija.status_rezervacije == "Prihvaćena" %}
+                            <span class="status-tacka status-prihvacena"></span>
 
-    {% else %}
+                        {% elif podatak.rezervacija.status_rezervacije == "Na čekanju" %}
+                            <span class="status-tacka status-na-cekanju"></span>
 
-        <p>Trenutno nemate nijednu rezervaciju.</p>
+                        {% elif podatak.rezervacija.status_rezervacije == "U toku" %}
+                            <span class="status-tacka status-u-toku"></span>
 
-    {% endif %}
+                        {% elif podatak.rezervacija.status_rezervacije == "Završeno" %}
+                            <span class="status-tacka status-zavrseno"></span>
+                        {% endif %}
 
-    <a href="{{ url_for('stranica_klijenta') }}">Nazad na stranicu klijenta</a>
+                        <span>
+                            Status: {{ podatak.rezervacija.status_rezervacije }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="nema-rezervacija">
+                Trenutno nemate nijednu rezervaciju.
+            </p>
+
+        {% endif %}
+
+        <a href="{{ url_for('stranica_klijenta') }}" class="nazad-klijent">
+            ← Nazad na stranicu klijenta
+        </a>
+
+    </div>
 
 </body>
 </html>

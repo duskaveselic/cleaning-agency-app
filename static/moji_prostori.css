@@ -1,0 +1,156 @@
+/* OSNOVNA PODESAVANJA */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f2;
+    color: #263b32;
+    min-height: 100vh;
+}
+
+
+/* GLAVNI KONTEJNER */
+
+.moji-prostori-container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+
+/* NASLOV I OPIS */
+
+.moji-prostori-container h1 {
+    color: #255e66;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.moji-prostori-container .subtitle {
+    color: #718184;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+
+/* LISTA PROSTORA */
+
+.prostori-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+
+/* KARTICA PROSTORA */
+
+.prostor-kartica {
+    padding: 24px;
+    background-color: #f8faf9;
+    border: 1px solid #dce6e5;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.prostor-kartica:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.prostor-kartica h2 {
+    color: #255e66;
+    font-size: 20px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #dce6e5;
+}
+
+.prostor-kartica p {
+    color: #263b3e;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.prostor-kartica strong {
+    color: #255e66;
+}
+
+
+/* DUGME ZA BRISANJE */
+
+.obrisi-dugme {
+    margin-top: 15px;
+    padding: 11px 18px;
+    background-color: #a94442;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.obrisi-dugme:hover {
+    background-color: #873532;
+}
+
+
+/* PORUKA KADA NEMA PROSTORA */
+
+.nema-prostora {
+    color: #718184;
+    padding: 25px 0;
+}
+
+
+/* POVRATAK NA STRANICU KLIJENTA */
+
+.nazad-dugme {
+    display: inline-block;
+    margin-top: 15px;
+    color: #255e66;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nazad-dugme:hover {
+    color: #3ea8c9;
+}
+
+
+/* PRILAGOĐAVANJE TELEFONU */
+
+@media (max-width: 600px) {
+
+    .moji-prostori-container {
+        width: 94%;
+        padding: 22px;
+        margin: 25px auto;
+    }
+
+    .moji-prostori-container h1 {
+        font-size: 23px;
+    }
+
+    .prostor-kartica {
+        padding: 17px;
+    }
+
+    .prostor-kartica h2 {
+        font-size: 18px;
+    }
+
+}
