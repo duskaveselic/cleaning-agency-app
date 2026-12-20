@@ -173,6 +173,7 @@
         </section>
 
 
+
 <!-- SEKCIJA ZA USLUGE -->
 <section class="services-section section" id="usluge">
 
@@ -192,7 +193,6 @@
 
     </div>
 
-
     <div class="services-container">
 
         {% for usluga in usluge %}
@@ -200,22 +200,40 @@
         <div class="service-card">
 
             <div class="service-image">
-                <img
-                    src="{{ url_for('static', filename='slike/usluge/' + usluga.slika) }}"
-                    alt="{{ usluga.naziv }}"
-                >
+
+                {% if usluga.slika_usluge %}
+
+                    <img
+                        src="{{ url_for('static', filename='slike_usluga/' + usluga.slika_usluge) }}"
+                        alt="{{ usluga.naziv_usluge }}"
+                    >
+
+                {% else %}
+
+                    <div class="no-service-image">
+                        Fotografija nije dostupna
+                    </div>
+
+                {% endif %}
+
             </div>
 
             <div class="service-info">
 
-                <h3>{{ usluga.naziv }}</h3>
+                <h3>{{ usluga.naziv_usluge }}</h3>
 
-                <p>{{ usluga.opis }}</p>
+                <p>
+                    {{ usluga.opis_usluge or "Opis usluge nije dostupan." }}
+                </p>
 
                 <div class="service-details">
 
                     <span class="service-price">
-                        {{ usluga.cena }} RSD
+                        {{ "%.2f"|format(usluga.cena_usluge|float) }} RSD
+                    </span>
+
+                    <span class="service-duration">
+                        {{ usluga.trajanje_usluge }} min
                     </span>
 
                 </div>

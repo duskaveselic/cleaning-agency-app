@@ -1,0 +1,137 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f2;
+    color: #263b3e;
+}
+
+/* ZAGLAVLJE */
+
+.header {
+    background-color: #255e66;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h2 {
+    font-size: 24px;
+}
+
+.header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.header a:hover {
+    color: #48badd;
+}
+
+/* GLAVNI DEO */
+
+.container {
+    width: 90%;
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.container h1 {
+    color: #255e66;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.subtitle {
+    color: #718184;
+    margin-bottom: 30px;
+}
+
+/* FORMULAR */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #255e66;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd8d8;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #3ea8c9;
+    box-shadow: 0 0 0 2px rgba(62, 168, 201, 0.15);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 7px;
+    color: #718184;
+}
+
+/* DUGME */
+
+button {
+    width: 100%;
+    padding: 14px;
+    background-color: #3ea8c9;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background-color: #255e66;
+}
+
+/* PRILAGOĐAVANJE TELEFONU */
+
+@media (max-width: 600px) {
+    .container {
+        width: 94%;
+        padding: 22px;
+        margin: 25px auto;
+    }
+
+    .container h1 {
+        font-size: 23px;
+    }
+
+    .header {
+        padding: 18px 5%;
+    }
+}

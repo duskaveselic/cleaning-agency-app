@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upravljanje zaposlenima | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_zaposleni.css') }}">
+</head>
+
+<body>
+
+    <!-- ZAGLAVLJE -->
+    <header class="admin-header">
+        <div class="admin-navbar">
+
+            <a href="{{ url_for('stranica_admin') }}" class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </a>
+
+            <div class="admin-navbar-right">
+                <span class="admin-page-label">Administratorski panel</span>
+
+                <a href="{{ url_for('stranica_admin') }}" class="back-button">
+                    Nazad na početnu
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- GLAVNI SADRŽAJ -->
+    <main class="admin-section">
+
+        <div class="admin-heading">
+            <p class="section-label">ADMINISTRACIJA</p>
+
+            <h1>Upravljanje zaposlenima</h1>
+
+            <p>
+                Pregledajte postojeće zaposlene, dodajte nove
+                i upravljajte njihovim podacima.
+            </p>
+        </div>
+
+
+        <!-- PORUKE -->
+        {% if greska %}
+            <div class="message error-message">
+                {{ greska }}
+            </div>
+        {% endif %}
+
+        {% if uspeh %}
+            <div class="message success-message">
+                {{ uspeh }}
+            </div>
+        {% endif %}
+
+
+        <!-- DODAVANJE ZAPOSLENOG -->
+        <section class="employee-form-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Dodavanje zaposlenog</h2>
+                    <p>Unesite podatke zaposlenog i kreirajte njegov korisnički nalog.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('dodaj_zaposlenog') }}" method="POST"
+                  class="employee-form">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="ime">Ime *</label>
+                        <input
+                            type="text"
+                            id="ime"
+                            name="ime"
+                            placeholder="Unesite ime"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prezime">Prezime *</label>
+                        <input
+                            type="text"
+                            id="prezime"
+                            name="prezime"
+                            placeholder="Unesite prezime"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefon">Telefon *</label>
+                        <input
+                            type="tel"
+                            id="telefon"
+                            name="telefon"
+                            placeholder="Unesite broj telefona"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Mejl adresa *</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Unesite mejl adresu"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status_zaposlenog">Status zaposlenog *</label>
+                        <select
+                            id="status_zaposlenog"
+                            name="status_zaposlenog"
+                            required
+                        >
+                            <option value="Aktivan">Aktivan</option>
+                            <option value="Neaktivan">Neaktivan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lozinka">Početna lozinka *</label>
+                        <input
+                            type="password"
+                            id="lozinka"
+                            name="lozinka"
+                            placeholder="Unesite početnu lozinku"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <p class="form-note">
+                    * Obavezna polja. Zaposleni će se prijavljivati pomoću
+                    svoje mejl adrese i početne lozinke.
+                </p>
+
+                <button type="submit" class="add-button">
+                    Dodaj zaposlenog
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- PREGLED ZAPOSLENIH -->
+        <section class="employee-list-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Lista zaposlenih</h2>
+                    <p>Pregled svih zaposlenih u agenciji.</p>
+                </div>
+
+                <span class="employee-count">
+                    Ukupno: {{ zaposleni|length }}
+                </span>
+            </div>
+
+
+            {% if zaposleni %}
+
+                <div class="table-container">
+
+                    <table class="employee-table">
+
+                        <thead>
+                            <tr>
+                                <th>Ime i prezime</th>
+                                <th>Telefon</th>
+                                <th>Mejl adresa</th>
+                                <th>Status</th>
+                                <th>Akcije</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for zaposleni_osoba in zaposleni %}
+
+                                <tr>
+
+                                    <td class="employee-name">
+                                        {{ zaposleni_osoba.ime }}
+                                        {{ zaposleni_osoba.prezime }}
+                                    </td>
+
+                                    <td>
+                                        {{ zaposleni_osoba.telefon }}
+                                    </td>
+
+                                    <td>
+                                        {{ zaposleni_osoba.email }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge">
+                                            {{ zaposleni_osoba.status_zaposlenog }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="#"
+                                            class="edit-button"
+                                        >
+                                            Izmeni
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>Još nema zaposlenih</h3>
+
+                    <p>
+                        Kada dodate zaposlenog, njegovi podaci će se
+                        prikazivati u ovoj tabeli.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+
+    <!-- PODNOŽJE -->
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="{{ url_for('stranica_admin') }}" class="brand-logo footer-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </a>
+
+            <a href="{{ url_for('odjava') }}" class="logout-button">
+                Odjava
+            </a>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Čista desetka. Sva prava zadržana.</p>
+        </div>
+
+    </footer>
+
+</body>
+</html>

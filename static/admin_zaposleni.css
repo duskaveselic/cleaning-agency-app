@@ -1,0 +1,494 @@
+
+/* OSNOVNA PODESAVANJA */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f2;
+    color: #263b32;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ZAGLAVLJE */
+
+.admin-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e3ebe7;
+    padding: 18px 6%;
+}
+
+.admin-navbar {
+    max-width: 1250px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #255e66;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    background-color: #3ea8c9;
+    color: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.admin-navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.admin-page-label {
+    color: #61736b;
+    font-size: 14px;
+}
+
+.back-button {
+    text-decoration: none;
+    color: #255e66;
+    border: 1px solid #d6e4df;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.back-button:hover {
+    background-color: #edf6f4;
+}
+
+
+/* GLAVNI SADRZAJ */
+
+.admin-section {
+    width: 88%;
+    max-width: 1250px;
+    margin: 55px auto;
+    flex: 1;
+}
+
+.admin-heading {
+    margin-bottom: 35px;
+}
+
+.section-label {
+    color: #3ea8c9;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.admin-heading h1 {
+    color: #255e66;
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.admin-heading > p:last-child {
+    color: #718078;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+
+/* PORUKE */
+
+.message {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.error-message {
+    background-color: #fff0ef;
+    color: #b33a32;
+    border: 1px solid #f3c9c5;
+}
+
+.success-message {
+    background-color: #edf8f0;
+    color: #287a43;
+    border: 1px solid #c9e8d1;
+}
+
+
+/* SEKCIJE */
+
+.employee-form-section,
+.employee-list-section {
+    background-color: #ffffff;
+    border: 1px solid #e4ece8;
+    border-radius: 14px;
+    padding: 30px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 16px rgba(37, 94, 102, 0.04);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    color: #255e66;
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* FORMA ZA DODAVANJE */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.form-group label {
+    color: #354d43;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d9e4df;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #263b32;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input::placeholder {
+    color: #a0aaa5;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #3ea8c9;
+    box-shadow: 0 0 0 3px rgba(62, 168, 201, 0.12);
+}
+
+.form-note {
+    color: #87938c;
+    font-size: 12px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+.add-button {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 13px 22px;
+    background-color: #255e66;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.add-button:hover {
+    background-color: #1c4b52;
+}
+
+
+/* LISTA ZAPOSLENIH */
+
+.employee-count {
+    background-color: #edf6f4;
+    color: #255e66;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.employee-table thead {
+    background-color: #f3f7f5;
+}
+
+.employee-table th {
+    color: #53665d;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 15px 14px;
+    white-space: nowrap;
+}
+
+.employee-table td {
+    padding: 17px 14px;
+    border-bottom: 1px solid #edf1ef;
+    color: #65756d;
+    font-size: 13px;
+}
+
+.employee-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.employee-table tbody tr:hover {
+    background-color: #fafcfb;
+}
+
+.employee-name {
+    color: #255e66 !important;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-block;
+    background-color: #eaf6ed;
+    color: #32804a;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.edit-button {
+    display: inline-block;
+    text-decoration: none;
+    color: #255e66;
+    background-color: #edf6f4;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.edit-button:hover {
+    background-color: #dcefeb;
+}
+
+
+/* PRAZNA LISTA */
+
+.empty-state {
+    background-color: #f8faf9;
+    border: 1px dashed #cbdad3;
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.empty-state h3 {
+    color: #255e66;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #87938c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* PODNOZJE */
+
+.site-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e3ebe7;
+    padding: 25px 6% 15px;
+    margin-top: auto;
+}
+
+.footer-content {
+    max-width: 1250px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.footer-logo {
+    font-size: 17px;
+}
+
+.footer-logo .logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+}
+
+.logout-button {
+    text-decoration: none;
+    color: #ffffff;
+    background-color: #255e66;
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.logout-button:hover {
+    background-color: #1c4b52;
+}
+
+.footer-bottom {
+    max-width: 1250px;
+    margin: 22px auto 0;
+    padding-top: 15px;
+    border-top: 1px solid #edf1ef;
+    text-align: center;
+}
+
+.footer-bottom p {
+    color: #9aa59f;
+    font-size: 12px;
+}
+
+
+/* RESPONSIVNI DIZAJN */
+
+@media (max-width: 768px) {
+
+    .admin-header {
+        padding: 15px 5%;
+    }
+
+    .admin-navbar {
+        align-items: flex-start;
+    }
+
+    .admin-navbar-right {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    .admin-page-label {
+        font-size: 12px;
+    }
+
+    .admin-section {
+        width: 90%;
+        margin: 35px auto;
+    }
+
+    .admin-heading h1 {
+        font-size: 27px;
+    }
+
+    .employee-form-section,
+    .employee-list-section {
+        padding: 22px 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .employee-table {
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .admin-navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .admin-navbar-right {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .admin-heading h1 {
+        font-size: 24px;
+    }
+
+    .section-heading {
+        flex-direction: column;
+    }
+
+    .employee-count {
+        align-self: flex-start;
+    }
+
+    .footer-content {
+        flex-direction: column;
+    }
+}

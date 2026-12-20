@@ -42,7 +42,8 @@ class Usluge(db.Model):
     opis_usluge = db.Column(db.String(225))
     cena_usluge = db.Column(db.Numeric(10, 2))
     trajanje_usluge = db.Column(db.Integer)
-
+    slika_usluge = db.Column(db.String(255), nullable=True)
+    aktivna = db.Column(db.Boolean, default=True, nullable=False)
 
 class Rezervacije(db.Model):
     __tablename__ = "Rezervacije"

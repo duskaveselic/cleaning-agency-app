@@ -549,10 +549,15 @@ body {
 /* POJEDINAČNA KARTICA */
 
 .service-card {
+    display: flex;
+    flex-direction: column;
+
     background-color: #ffffff;
     border-radius: 16px;
     overflow: hidden;
+
     box-shadow: 0 5px 20px rgba(37, 94, 102, 0.08);
+
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -568,6 +573,7 @@ body {
     width: 100%;
     height: 220px;
     overflow: hidden;
+    background-color: #e3f0f0;
 }
 
 .service-image img {
@@ -575,6 +581,7 @@ body {
     height: 100%;
     object-fit: cover;
     display: block;
+
     transition: transform 0.4s ease;
 }
 
@@ -582,11 +589,29 @@ body {
     transform: scale(1.05);
 }
 
+/* Kada usluga nema fotografiju */
+
+.no-service-image {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #748078;
+    font-size: 13px;
+}
+
 
 /* INFORMACIJE O USLUZI */
 
 .service-info {
     padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .service-info h3 {
@@ -599,12 +624,22 @@ body {
     font-size: 14px;
     color: #666666;
     line-height: 1.7;
-    min-height: 48px;
+    flex: 1;
 }
 
+
+/* CENA I TRAJANJE */
+
 .service-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
     margin-top: 20px;
     padding-top: 15px;
+
     border-top: 1px solid #e8eeee;
 }
 
@@ -612,6 +647,14 @@ body {
     font-size: 18px;
     font-weight: 700;
     color: #3ea8c9;
+}
+
+.service-duration {
+    font-size: 13px;
+    color: #748078;
+    background-color: #edf5f5;
+    padding: 7px 11px;
+    border-radius: 6px;
 }
 
 
@@ -658,6 +701,7 @@ body {
     }
 
 }
+
 
 
 /* KONTAKT SEKCIJA */

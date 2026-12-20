@@ -1,7 +1,8 @@
-
 from flask import Flask, render_template, request, redirect, url_for, session
+from werkzeug.utils import secure_filename
+import os
 from sqlalchemy import URL
-from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni
+from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije
 from werkzeug.security import generate_password_hash, check_password_hash
 from decimal import Decimal, InvalidOperation
 
@@ -22,18 +23,22 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 
 db.init_app(app)
 
-
-
-# POCETNA STRANICA
+# POCETNA
 
 @app.route("/")
 def pocetna():
+
+    # Preuzimanje samo aktivnih usluga iz baze
+    aktivne_usluge = db.session.scalars(
+        db.select(Usluge).where(Usluge.aktivna == True)
+    ).all()
+
     return render_template(
         "pocetna.html",
         naziv="Agencija za čišćenje",
-        poruka="Dobro došli!"
+        poruka="Dobro došli!",
+        usluge=aktivne_usluge
     )
-
 
 # KONTAKT
 
@@ -59,11 +64,15 @@ def registracija():
             greska = "Sva polja su obavezna."
 
         else:
-            postojeci_klijent = KorisnickiNalog.query.filter_by(
+            postojeci_klijent = Klijenti.query.filter_by(
                 email=email
-            ).first()
+                ).first()
+            
+            postojeci_nalog = KorisnickiNalog.query.filter_by(
+                korisnicko_ime=email
+                ).first()
 
-            if postojeci_klijent:
+            if postojeci_klijent or postojeci_nalog:
                 greska = "Nalog sa ovom mejl adresom već postoji."
 
             else:
@@ -94,6 +103,7 @@ def registracija():
 
 
 
+
 # PRIJAVA
 
 @app.route("/login", methods=["GET", "POST"])
@@ -112,29 +122,49 @@ def login():
                 korisnicko_ime=email
             ).first()
 
+            # Provera postojanja naloga i ispravnosti lozinke
             if nalog is None or not check_password_hash(
                 nalog.lozinka_naloga, lozinka
             ):
                 greska = "Pogrešna mejl adresa ili lozinka."
 
-            else:
+            # Provera povezanosti klijentskog naloga
+            elif nalog.uloga == "klijent" and nalog.sifra_klijenta is None:
+                greska = "Nalog nije pravilno povezan sa klijentom."
+
+            # Provera povezanosti naloga zaposlenog ili administratora
+            elif nalog.uloga in ["zaposleni", "administrator"] and nalog.sifra_zaposlenog is None:
+                greska = "Nalog nije pravilno povezan sa zaposlenim."
+
+            # Prijava klijenta
+            elif nalog.uloga == "klijent":
                 session.clear()
                 session["korisnicko_ime"] = nalog.korisnicko_ime
                 session["uloga"] = nalog.uloga
+                session["sifra_klijenta"] = nalog.sifra_klijenta
+                return redirect(url_for("stranica_klijenta"))
 
-                if nalog.uloga == "klijent":
-                    session["sifra_klijenta"] = nalog.sifra_klijenta
-                    return redirect(url_for("stranica_klijenta"))
+            # Prijava zaposlenog
+            elif nalog.uloga == "zaposleni":
+                session.clear()
+                session["korisnicko_ime"] = nalog.korisnicko_ime
+                session["uloga"] = nalog.uloga
+                session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
+                return redirect(url_for("stranica_zaposleni"))
 
-                elif nalog.uloga == "zaposleni":
-                    session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
-                    return redirect(url_for("stranica_zaposleni"))
+            # Prijava administratora
+            elif nalog.uloga == "administrator":
+                session.clear()
+                session["korisnicko_ime"] = nalog.korisnicko_ime
+                session["uloga"] = nalog.uloga
+                session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
+                return redirect(url_for("stranica_admin"))
 
-                elif nalog.uloga == "administrator":
-                     session["sifra_zaposlenog"] = nalog.sifra_zaposlenog
-                     return redirect(url_for("stranica_admin"))
+            else:
+                greska = "Nepoznata uloga korisnika."
 
     return render_template("login.html", greska=greska)
+
 
 
 # ODJAVA
@@ -203,7 +233,7 @@ def profil_klijent():
 
         db.session.commit()
 
-        return redirect (url_for("stranica_klijenta.html"))    
+        return redirect (url_for("stranica_klijenta"))    
     return render_template("profil.html", klijent=klijent)
 
 
@@ -283,14 +313,6 @@ def profil_admin():
     return render_template("profil_admin.html", admin=admin)
 
 
-@app.route("/usluge")
-def usluge():
-    sve_usluge = db.session.scalars(db.select(Usluge)).all()
-
-    return render_template(
-        "usluge.html",
-        usluge=sve_usluge
-    ) 
 
 @app.route("/usluge/dodaj", methods=["POST"])
 def dodaj_uslugu():
@@ -301,6 +323,10 @@ def dodaj_uslugu():
     opis = request.form.get("opis_usluge", "").strip()
     cena = request.form.get("cena_usluge", "").strip()
     trajanje = request.form.get("trajanje_usluge", "").strip()
+
+    # Preuzimanje fotografije iz formulara
+    slika = request.files.get("slika_usluge")
+    naziv_slike = None
 
     if not naziv or not cena or not trajanje:
         return "Naziv, cena i trajanje moraju biti popunjeni.", 400
@@ -314,15 +340,315 @@ def dodaj_uslugu():
     if cena < 0 or trajanje <= 0:
         return "Cena ne može biti negativna, a trajanje mora biti veće od nule.", 400
 
+    # Provera i čuvanje fotografije
+    if slika and slika.filename:
+        dozvoljeni_formati = {"jpg", "jpeg", "png", "webp"}
+        ekstenzija = slika.filename.rsplit(".", 1)[-1].lower()
+
+        if "." not in slika.filename or ekstenzija not in dozvoljeni_formati:
+            return "Dozvoljene su fotografije JPG, JPEG, PNG i WEBP formata.", 400
+
+        naziv_slike = secure_filename(slika.filename)
+
+        folder_slika = os.path.join(
+            app.root_path, "static", "slike_usluga"
+        )
+
+        os.makedirs(folder_slika, exist_ok=True)
+
+        putanja_slike = os.path.join(folder_slika, naziv_slike)
+        slika.save(putanja_slike)
+
     nova_usluga = Usluge(
         naziv_usluge=naziv,
         opis_usluge=opis,
         cena_usluge=cena,
-        trajanje_usluge=trajanje
+        trajanje_usluge=trajanje,
+        slika_usluge=naziv_slike
     )
 
     db.session.add(nova_usluga)
     db.session.commit()
 
-    return redirect(url_for("usluge"), code=303)   
+    return redirect(url_for("admin_usluge"), code=303)
 
+
+# ADMINISTRATORSKO UPRAVLJANJE USLUGAMA
+
+@app.route("/admin/usluge")
+def admin_usluge():
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    sve_usluge = db.session.scalars(db.select(Usluge)).all()
+
+    return render_template(
+        "admin_usluge.html",
+        usluge=sve_usluge
+    )
+ 
+
+@app.route("/admin/usluge/dodaj")
+def dodaj_uslugu_stranica():
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    return render_template("dodaj_uslugu.html")
+
+@app.route("/admin/usluge/izmeni/<int:sifra_usluge>", methods=["GET", "POST"])
+def izmeni_uslugu_stranica(sifra_usluge):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    usluga = Usluge.query.get_or_404(sifra_usluge)
+
+    if request.method == "POST":
+
+        naziv = request.form.get("naziv_usluge", "").strip()
+        opis = request.form.get("opis_usluge", "").strip()
+        cena = request.form.get("cena_usluge", "").strip()
+        trajanje = request.form.get("trajanje_usluge", "").strip()
+
+        slika = request.files.get("slika_usluge")
+
+        if not naziv or not cena or not trajanje:
+            return render_template(
+                "izmeni_uslugu.html",
+                usluga=usluga,
+                poruka="Naziv, cena i trajanje moraju biti popunjeni."
+            )
+
+        try:
+            cena = Decimal(cena)
+            trajanje = int(trajanje)
+        except (InvalidOperation, ValueError):
+            return render_template(
+                "izmeni_uslugu.html",
+                usluga=usluga,
+                poruka="Cena i trajanje moraju biti brojevi."
+            )
+
+        if cena < 0 or trajanje <= 0:
+            return render_template(
+                "izmeni_uslugu.html",
+                usluga=usluga,
+                poruka="Cena ne može biti negativna, a trajanje mora biti veće od nule."
+            )
+
+        # Izmena fotografije, ako je izabrana nova
+        if slika and slika.filename:
+
+            dozvoljeni_formati = {"jpg", "jpeg", "png", "webp"}
+            ekstenzija = slika.filename.rsplit(".", 1)[-1].lower()
+
+            if "." not in slika.filename or ekstenzija not in dozvoljeni_formati:
+                return render_template(
+                    "izmeni_uslugu.html",
+                    usluga=usluga,
+                    poruka="Dozvoljene su fotografije JPG, JPEG, PNG i WEBP formata."
+                )
+
+            naziv_slike = secure_filename(slika.filename)
+
+            folder_slika = os.path.join(
+                app.root_path, "static", "slike_usluga"
+            )
+
+            os.makedirs(folder_slika, exist_ok=True)
+
+            putanja_slike = os.path.join(folder_slika, naziv_slike)
+            slika.save(putanja_slike)
+
+            usluga.slika_usluge = naziv_slike
+
+        # Čuvanje izmenjenih podataka
+        usluga.naziv_usluge = naziv
+        usluga.opis_usluge = opis
+        usluga.cena_usluge = cena
+        usluga.trajanje_usluge = trajanje
+
+        db.session.commit()
+
+        return redirect(url_for("admin_usluge"))
+
+    return render_template(
+        "izmeni_uslugu.html",
+        usluga=usluga
+    )
+
+@app.route("/admin/usluge/obrisi/<int:sifra_usluge>", methods=["POST"])
+def obrisi_uslugu(sifra_usluge):
+
+    # Provera da li je korisnik administrator
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    # Pronalazimo uslugu
+    usluga = Usluge.query.get_or_404(sifra_usluge)
+
+    # Deaktiviramo uslugu umesto trajnog brisanja
+    usluga.aktivna = False
+
+    db.session.commit()
+
+    return redirect(url_for("admin_usluge"))
+    
+
+@app.route("/admin/usluge/aktiviraj/<int:sifra_usluge>", methods=["POST"])
+def aktiviraj_uslugu(sifra_usluge):
+
+    # Provera da li je korisnik administrator
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    # Pronalazimo uslugu
+    usluga = Usluge.query.get_or_404(sifra_usluge)
+
+    # Ponovo aktiviramo uslugu
+    usluga.aktivna = True
+
+    db.session.commit()
+
+    return redirect(url_for("admin_usluge"))
+
+
+# ADMINISTRATORSKO UPRAVLJANJE ZAPOSLENIMA
+
+# PREGLED ZAPOSLENIH
+
+@app.route("/admin/zaposleni")
+def admin_zaposleni():
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    zaposleni_lista = Zaposleni.query.order_by(
+        Zaposleni.prezime,
+        Zaposleni.ime
+    ).all()
+
+    return render_template(
+        "admin_zaposleni.html",
+        zaposleni=zaposleni_lista,
+        greska="",
+        uspeh=""
+    )
+
+
+# DODAVANJE ZAPOSLENOG I KREIRANJE NALOGA
+
+@app.route("/admin/zaposleni/dodaj", methods=["POST"])
+def dodaj_zaposlenog():
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    ime = request.form.get("ime", "").strip()
+    prezime = request.form.get("prezime", "").strip()
+    telefon = request.form.get("telefon", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    status_zaposlenog = request.form.get("status_zaposlenog", "").strip()
+    lozinka = request.form.get("lozinka", "").strip()
+
+    greska = ""
+
+    # Provera obaveznih polja
+    if not ime or not prezime or not telefon or not email or not lozinka:
+        greska = "Sva polja moraju biti popunjena."
+
+    elif "@" not in email:
+        greska = "Unesite ispravnu mejl adresu."
+
+    elif len(lozinka) < 8:
+        greska = "Lozinka mora imati najmanje 8 karaktera."
+
+    elif status_zaposlenog not in ["Aktivan", "Neaktivan"]:
+        greska = "Izaberite ispravan status zaposlenog."
+
+    else:
+        # Provera da li mejl već postoji u korisničkim nalozima
+        postojeci_nalog = KorisnickiNalog.query.filter_by(
+            korisnicko_ime=email
+        ).first()
+
+        # Provera da li mejl već postoji kod klijenta
+        postojeci_klijent = Klijenti.query.filter_by(
+            email=email
+        ).first()
+
+        # Provera da li mejl već postoji kod zaposlenog
+        postojeci_zaposleni = Zaposleni.query.filter_by(
+            email=email
+        ).first()
+
+        if postojeci_nalog or postojeci_klijent or postojeci_zaposleni:
+            greska = "Nalog sa ovom mejl adresom već postoji."
+
+    # Ako postoji greška, ponovo prikazujemo stranicu
+    if greska:
+
+        zaposleni_lista = Zaposleni.query.order_by(
+            Zaposleni.prezime,
+            Zaposleni.ime
+        ).all()
+
+        return render_template(
+            "admin_zaposleni.html",
+            zaposleni=zaposleni_lista,
+            greska=greska,
+            uspeh=""
+        )
+
+    # Kreiranje novog zaposlenog
+    novi_zaposleni = Zaposleni(
+        ime=ime,
+        prezime=prezime,
+        telefon=telefon,
+        email=email,
+        status_zaposlenog=status_zaposlenog
+    )
+
+    db.session.add(novi_zaposleni)
+
+    # Čuvanje zaposlenog da bi baza dodelila njegovu šifru
+    db.session.flush()
+
+    # Heširanje početne lozinke
+    hesirana_lozinka = generate_password_hash(lozinka)
+
+    # Kreiranje korisničkog naloga zaposlenog
+    novi_nalog = KorisnickiNalog(
+        korisnicko_ime=email,
+        lozinka_naloga=hesirana_lozinka,
+        uloga="zaposleni",
+        sifra_zaposlenog=novi_zaposleni.sifra_zaposlenog
+    )
+
+    db.session.add(novi_nalog)
+
+    # Čuvanje zaposlenog i njegovog naloga u bazi
+    db.session.commit()
+
+    # Ponovno učitavanje liste zaposlenih
+    zaposleni_lista = (
+    Zaposleni.query
+    .join(
+        KorisnickiNalog,
+        Zaposleni.sifra_zaposlenog == KorisnickiNalog.sifra_zaposlenog
+    )
+    .filter(KorisnickiNalog.uloga == "zaposleni")
+    .order_by(Zaposleni.prezime, Zaposleni.ime)
+    .all()
+)
+
+    return render_template(
+        "admin_zaposleni.html",
+        zaposleni=zaposleni_lista,
+        greska="",
+        uspeh="Zaposleni je uspešno dodat i korisnički nalog je kreiran."
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

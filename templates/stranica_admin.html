@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Početna | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='stranica_admin.css') }}">
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <div class="dashboard-navbar">
+
+            <a href="{{ url_for('stranica_admin') }}" class="brand-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </a>
+
+            <a href="{{ url_for('odjava') }}" class="logout-button">
+                Odjava
+            </a>
+
+        </div>
+    </header>
+
+
+    <main class="dashboard-section">
+
+        <div class="dashboard-heading">
+            <p class="section-label">ADMINISTRATORSKI NALOG</p>
+
+            <h1>Dobro došli!</h1>
+
+            <p>
+                Upravljajte poslovanjem agencije, klijentima,
+                zaposlenima i uslugama na jednom mestu.
+            </p>
+        </div>
+
+
+        <div class="dashboard-cards">
+
+            <!-- USLUGE -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">✧</div>
+
+                <h3>Usluge</h3>
+
+                <p>
+                    Dodajte nove usluge, izmenite postojeće podatke
+                    i upravljajte ponudom agencije.
+                </p>
+
+                <a href="{{ url_for('admin_usluge') }}" class="card-link">
+                    Upravljajte uslugama →
+                </a>
+            </article>
+
+
+            <!-- KLIJENTI -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">♙</div>
+
+                <h3>Klijenti</h3>
+
+                <p>
+                    Pregledajte registrovane klijente i njihove
+                    kontakt podatke.
+                </p>
+
+                <a href="#" class="card-link">
+                    Pregledajte klijente →
+                </a>
+            </article>
+
+
+            <!-- REZERVACIJE -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">▣</div>
+
+                <h3>Rezervacije</h3>
+
+                <p>
+                    Pregledajte rezervacije i upravljajte
+                    zakazanim uslugama.
+                </p>
+
+                <a href="#" class="card-link">
+                    Pregledajte rezervacije →
+                </a>
+            </article>
+
+
+            <!-- ZAPOSLENI -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">♧</div>
+
+                <h3>Zaposleni</h3>
+
+                <p>
+                    Pregledajte zaposlene i upravljajte
+                    njihovim podacima.
+                </p>
+
+                <a href="{{ url_for('admin_zaposleni') }}" class="card-link">
+                    Upravljajte zaposlenima →
+                </a>
+            </article>
+
+
+            <!-- PROSTORI -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">⌂</div>
+
+                <h3>Prostori</h3>
+
+                <p>
+                    Pregledajte podatke o prostorima klijenata,
+                    njihovim adresama i površinama.
+                </p>
+
+                <a href="#" class="card-link">
+                    Pregledajte prostore →
+                </a>
+            </article>
+
+
+            <!-- IZVRŠENJE POSLOVA -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">✓</div>
+
+                <h3>Izvršenje poslova</h3>
+
+                <p>
+                    Pratite realizaciju poslova, njihove statuse
+                    i izveštaje o izvršenju.
+                </p>
+
+                <a href="#" class="card-link">
+                    Pregledajte poslove →
+                </a>
+            </article>
+
+
+            <!-- RASPORED ZAPOSLENIH -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">◷</div>
+
+                <h3>Raspored zaposlenih</h3>
+
+                <p>
+                    Pregledajte raspored zaposlenih i njihova
+                    zaduženja na poslovima.
+                </p>
+
+                <a href="#" class="card-link">
+                    Pregledajte raspored →
+                </a>
+            </article>
+
+
+            <!-- MOJ PROFIL -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">♙</div>
+
+                <h3>Moj profil</h3>
+
+                <p>
+                    Pregledajte i izmenite svoje lične
+                    i kontakt podatke.
+                </p>
+
+                <a href="#" class="card-link">
+                    Otvorite profil →
+                </a>
+            </article>
+
+        </div>
+
+    </main>
+
+
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="{{ url_for('stranica_admin') }}" class="brand-logo footer-logo">
+                <div class="logo-icon">10</div>
+                <span>Čista desetka</span>
+            </a>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Čista desetka. Sva prava zadržana.</p>
+        </div>
+
+    </footer>
+
+</body>
+</html>
