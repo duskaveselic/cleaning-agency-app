@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.utils import secure_filename
 import os
 from sqlalchemy import URL
-from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije, Rezervacije, Prostor, KlijentProstor
+from models import db, Klijenti, KorisnickiNalog, Usluge, Zaposleni, StavkeRezervacije, Rezervacije, Prostor, KlijentProstor, IzvrsenjePosla, RasporedZaposlenih
 from werkzeug.security import generate_password_hash, check_password_hash
 from decimal import Decimal, InvalidOperation
 from datetime import datetime, time, timedelta, date
@@ -525,6 +525,233 @@ def aktiviraj_uslugu(sifra_usluge):
     return redirect(url_for("admin_usluge"))
 
 
+@app.route("/admin/rezervacije")
+def admin_rezervacije():
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    sve_rezervacije = Rezervacije.query.order_by(
+        Rezervacije.datum_rezervacije.desc(),
+        Rezervacije.sifra_rezervacije.desc()
+    ).all()
+
+    # Učitavanje aktivnih zaposlenih
+    aktivni_zaposleni = Zaposleni.query.filter_by(
+        status_zaposlenog="Aktivan"
+    ).order_by(
+        Zaposleni.prezime,
+        Zaposleni.ime
+    ).all()
+
+    podaci_rezervacija = []
+
+    for rezervacija in sve_rezervacije:
+
+        klijent = db.session.get(
+            Klijenti,
+            rezervacija.sifra_klijenta
+        )
+
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        usluge = db.session.scalars(
+            db.select(Usluge).join(
+                StavkeRezervacije,
+                Usluge.sifra_usluge == StavkeRezervacije.sifra_usluge
+            ).where(
+                StavkeRezervacije.sifra_rezervacije ==
+                rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        # Pronalaženje posla za rezervaciju
+        posao = IzvrsenjePosla.query.filter_by(
+            sifra_rezervacije=rezervacija.sifra_rezervacije
+        ).first()
+
+        dodeljeni_zaposleni = []
+
+        if posao is not None:
+
+            dodeljeni_zaposleni = db.session.scalars(
+                db.select(Zaposleni).join(
+                    RasporedZaposlenih,
+                    Zaposleni.sifra_zaposlenog ==
+                    RasporedZaposlenih.sifra_zaposlenog
+                ).where(
+                    RasporedZaposlenih.sifra_posla == posao.sifra_posla
+                )
+            ).all()
+
+        podaci_rezervacija.append({
+            "rezervacija": rezervacija,
+            "klijent": klijent,
+            "prostor": prostor,
+            "usluge": usluge,
+            "posao": posao,
+            "dodeljeni_zaposleni": dodeljeni_zaposleni
+        })
+
+    return render_template(
+        "admin_rezervacije.html",
+        rezervacije=podaci_rezervacija,
+        zaposleni=aktivni_zaposleni
+    )
+
+
+
+# ODOBRAVANJE REZERVACIJE
+
+@app.route(
+    "/admin/rezervacije/odobri/<int:sifra_rezervacije>",
+    methods=["POST"]
+)
+def odobri_rezervaciju(sifra_rezervacije):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    rezervacija = Rezervacije.query.get_or_404(sifra_rezervacije)
+
+    # Dozvoljeno je odobravanje samo rezervacija na čekanju
+    if rezervacija.status_rezervacije != "Na čekanju":
+        return redirect(url_for("admin_rezervacije"))
+
+    try:
+        # Provera da li za rezervaciju već postoji posao
+        postojeci_posao = IzvrsenjePosla.query.filter_by(
+            sifra_rezervacije=sifra_rezervacije
+        ).first()
+
+        # Kreiranje posla samo ako već ne postoji
+        if postojeci_posao is None:
+
+            novi_posao = IzvrsenjePosla(
+                sifra_rezervacije=sifra_rezervacije,
+                datum_dodele=date.today(),
+                datum_pocetka=None,
+                datum_zavrsetka=None,
+                status_izvrsenja="Dodeljen posao",
+                izvestaj_o_poslu=None
+            )
+
+            db.session.add(novi_posao)
+
+        rezervacija.status_rezervacije = "Odobrena"
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return redirect(url_for("admin_rezervacije"))
+
+
+# ODBIJANJE REZERVACIJE
+
+@app.route(
+    "/admin/rezervacije/odbij/<int:sifra_rezervacije>",
+    methods=["POST"]
+)
+def odbij_rezervaciju(sifra_rezervacije):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    rezervacija = Rezervacije.query.get_or_404(sifra_rezervacije)
+
+    # Dozvoljeno je odbijanje samo rezervacija na čekanju
+    if rezervacija.status_rezervacije != "Na čekanju":
+        return redirect(url_for("admin_rezervacije"))
+
+    rezervacija.status_rezervacije = "Odbijena"
+
+    db.session.commit()
+
+    return redirect(url_for("admin_rezervacije"))
+
+
+
+# DODELA ZAPOSLENIH NA POSAO
+
+@app.route(
+    "/admin/rezervacije/dodeli-zaposlene/<int:sifra_rezervacije>",
+    methods=["POST"]
+)
+def dodeli_zaposlene(sifra_rezervacije):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    rezervacija = Rezervacije.query.get_or_404(sifra_rezervacije)
+
+    # Zaposleni se mogu dodeliti samo odobrenoj rezervaciji
+    if rezervacija.status_rezervacije != "Odobrena":
+        return redirect(url_for("admin_rezervacije"))
+
+    # Pronalazak posla povezanog sa rezervacijom
+    posao = IzvrsenjePosla.query.filter_by(
+        sifra_rezervacije=sifra_rezervacije
+    ).first()
+
+    if posao is None:
+        return redirect(url_for("admin_rezervacije"))
+
+    # Preuzimanje izabranih zaposlenih iz formulara
+    izabrane_sifre = request.form.getlist("zaposleni_ids")
+
+    try:
+        izabrane_sifre = list(set(int(sifra) for sifra in izabrane_sifre))
+    except ValueError:
+        return redirect(url_for("admin_rezervacije"))
+
+    # Učitavanje aktivnih zaposlenih
+    aktivni_zaposleni = db.session.scalars(
+        db.select(Zaposleni).where(
+            Zaposleni.status_zaposlenog == "Aktivan",
+            Zaposleni.sifra_zaposlenog.in_(izabrane_sifre)
+        )
+    ).all()
+
+    # Provera da li su svi izabrani zaposleni aktivni i postojeći
+    if len(aktivni_zaposleni) != len(izabrane_sifre):
+        return redirect(url_for("admin_rezervacije"))
+
+    try:
+        # Uklanjanje prethodnog rasporeda za ovaj posao
+        prethodni_raspored = RasporedZaposlenih.query.filter_by(
+            sifra_posla=posao.sifra_posla
+        ).all()
+
+        for raspored in prethodni_raspored:
+            db.session.delete(raspored)
+
+        # Dodavanje novih zaposlenih
+        for zaposleni in aktivni_zaposleni:
+
+            novi_raspored = RasporedZaposlenih(
+                sifra_posla=posao.sifra_posla,
+                sifra_zaposlenog=zaposleni.sifra_zaposlenog
+            )
+
+            db.session.add(novi_raspored)
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return redirect(url_for("admin_rezervacije"))
+
+
+
+
 # ADMINISTRATORSKO UPRAVLJANJE ZAPOSLENIMA
 
 # PREGLED ZAPOSLENIH
@@ -660,10 +887,6 @@ def dodaj_zaposlenog():
         greska="",
         uspeh="Zaposleni je uspešno dodat i korisnički nalog je kreiran."
     )
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
 
 # KREIRANJE REZERVACIJE
 
@@ -833,13 +1056,15 @@ def rezervacija():
             )
         
         # Učitavanje postojećih rezervacija za izabrani prostor i datum
+        # Odbijene rezervacije se ne uzimaju u obzir da ne blokiraju termin
         rezervacije = []
 
         if izabrani_prostor is not None:
             rezervacije = db.session.scalars(
                 db.select(Rezervacije).where(
                 Rezervacije.sifra_prostora == izabrani_prostor.sifra_prostora,
-                Rezervacije.datum_usluge == datum_usluge
+                Rezervacije.datum_usluge == datum_usluge,
+                Rezervacije.status_rezervacije != "Odbijena"
                 )
             ).all()
 

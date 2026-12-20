@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pregled rezervacija | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_rezervacije.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="{{ url_for('stranica_admin') }}" class="brand">
+            <span class="logo-icon">10</span>
+            <span>Čista desetka</span>
+        </a>
+
+        <a href="{{ url_for('stranica_admin') }}" class="back-link">
+            Nazad na panel
+        </a>
+    </header>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <p class="section-label">ADMINISTRATORSKI NALOG</p>
+
+            <h1>Pregled rezervacija</h1>
+
+            <p class="subtitle">
+                Pregledajte pristigle rezervacije i upravljajte njihovim statusima.
+            </p>
+        </div>
+
+        {% if rezervacije %}
+
+            <div class="reservation-list">
+
+                {% for podatak in rezervacije %}
+
+                    {% set r = podatak.rezervacija %}
+
+                    <article class="reservation-card">
+
+                        <div class="reservation-top">
+
+                            <h2>Rezervacija #{{ r.sifra_rezervacije }}</h2>
+
+                            <span class="status
+                                {% if r.status_rezervacije == 'Na čekanju' %}
+                                    status-pending
+                                {% elif r.status_rezervacije == 'Odobrena' %}
+                                    status-approved
+                                {% elif r.status_rezervacije == 'Odbijena' %}
+                                    status-rejected
+                                {% endif %}">
+                                {{ r.status_rezervacije }}
+                            </span>
+
+                        </div>
+
+                        <div class="reservation-details">
+
+                            <div class="detail-section">
+                                <h3>Klijent</h3>
+
+                                {% if podatak.klijent %}
+                                    <p>
+                                        {{ podatak.klijent.ime }}
+                                        {{ podatak.klijent.prezime }}
+                                    </p>
+                                    <p>{{ podatak.klijent.telefon }}</p>
+                                    <p>{{ podatak.klijent.email }}</p>
+                                {% else %}
+                                    <p>Podaci o klijentu nisu dostupni.</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="detail-section">
+                                <h3>Prostor</h3>
+
+                                {% if podatak.prostor %}
+                                    <p>
+                                        {{ podatak.prostor.adresa_prostora }}
+                                    </p>
+                                    <p>
+                                        Površina:
+                                        {{ podatak.prostor.povrsina }} m²
+                                    </p>
+                                    <p>
+                                        Tip:
+                                        {{ podatak.prostor.tip_prostora }}
+                                    </p>
+                                {% else %}
+                                    <p>Podaci o prostoru nisu dostupni.</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="detail-section">
+                                <h3>Termin usluge</h3>
+
+                                <p>
+                                    {{ r.datum_usluge.strftime('%d.%m.%Y.') if r.datum_usluge else 'Nije navedeno' }}
+                                </p>
+
+                                <p>
+                                    {{ r.vreme_usluge.strftime('%H:%M') if r.vreme_usluge else 'Nije navedeno' }}
+                                </p>
+
+                                <p>
+                                    Datum rezervacije:
+                                    {{ r.datum_rezervacije.strftime('%d.%m.%Y.') if r.datum_rezervacije else 'Nije navedeno' }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="services-section">
+
+                            <h3>Izabrane usluge</h3>
+
+                            {% if podatak.usluge %}
+                                <ul>
+                                    {% for usluga in podatak.usluge %}
+                                        <li>{{ usluga.naziv_usluge }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p>Nema povezanih usluga.</p>
+                            {% endif %}
+
+                        </div>
+
+                        <!-- AKCIJE ADMINISTRATORA -->
+
+                        <div class="admin-actions">
+
+                            {% if r.status_rezervacije == "Na čekanju" %}
+
+                                <div class="action-buttons">
+
+                                    <form method="POST"
+                                          action="{{ url_for('odobri_rezervaciju', sifra_rezervacije=r.sifra_rezervacije) }}">
+
+                                        <button type="submit" class="approve-button">
+                                            Odobri rezervaciju
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('odbij_rezervaciju', sifra_rezervacije=r.sifra_rezervacije) }}">
+
+                                        <button type="submit" class="reject-button">
+                                            Odbij rezervaciju
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            {% elif r.status_rezervacije == "Odobrena" %}
+
+                                <div class="execution-info">
+
+                                    <h3>Izvršenje posla</h3>
+
+                                    {% if podatak.posao %}
+
+                                        <p>
+                                            Status posla:
+                                            <strong>{{ podatak.posao.status_izvrsenja }}</strong>
+                                        </p>
+
+                                        {% if podatak.dodeljeni_zaposleni %}
+                                            <p class="assigned-title">
+                                                Dodeljeni zaposleni:
+                                            </p>
+
+                                            <ul>
+                                                {% for zaposleni_osoba in podatak.dodeljeni_zaposleni %}
+                                                    <li>
+                                                        {{ zaposleni_osoba.ime }}
+                                                        {{ zaposleni_osoba.prezime }}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p>Još uvek nema dodeljenih zaposlenih.</p>
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                                <form method="POST"
+                                      action="{{ url_for('dodeli_zaposlene', sifra_rezervacije=r.sifra_rezervacije) }}"
+                                      class="assignment-form">
+
+                                    <h3>Dodela zaposlenih</h3>
+
+                                    <p>Izaberite jednog ili više zaposlenih:</p>
+
+                                    {% if zaposleni %}
+
+                                        <div class="employee-options">
+
+                                            {% for zaposleni_osoba in zaposleni %}
+
+                                                <label class="employee-option">
+
+                                                    <input type="checkbox"
+                                                           name="zaposleni_ids"
+                                                           value="{{ zaposleni_osoba.sifra_zaposlenog }}"
+                                                           {% if zaposleni_osoba in podatak.dodeljeni_zaposleni %}checked{% endif %}>
+
+                                                    {{ zaposleni_osoba.ime }}
+                                                    {{ zaposleni_osoba.prezime }}
+
+                                                </label>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                        <button type="submit" class="assign-button">
+                                            Sačuvaj raspored
+                                        </button>
+
+                                    {% else %}
+
+                                        <p>Trenutno nema aktivnih zaposlenih.</p>
+
+                                    {% endif %}
+
+                                </form>
+
+                            {% elif r.status_rezervacije == "Odbijena" %}
+
+                                <p class="rejected-message">
+                                    Ova rezervacija je odbijena.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+                        
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">▣</div>
+
+                <h2>Trenutno nema rezervacija</h2>
+
+                <p>
+                    Kada klijenti pošalju rezervacije,
+                    one će biti prikazane na ovoj stranici.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 Čista desetka. Sva prava zadržana.</p>
+    </footer>
+
+</body>
+</html>
