@@ -18,7 +18,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     password="",
     host="127.0.0.1",
     port=3306,
-    database="agencija_ciscenje_koleginica",
+    database="agencija_ciscenje",
     query={"charset": "utf8mb4"},
 )
 
@@ -308,7 +308,7 @@ def profil_zaposleni():
                 poruka = "Lozinka je uspešno promenjena."
 
             return render_template(
-                "profil.html",
+                "profil_zaposlenog.html",
                 zaposleni=zaposleni,
                 poruka=poruka
             )
@@ -322,7 +322,7 @@ def profil_zaposleni():
 
         if not ime or not prezime or not telefon or not email or not status_zaposlenog:
             return render_template(
-                "profil.html",
+                "profil_zaposlenog.html",
                 zaposleni=zaposleni,
                 poruka="Sva polja moraju biti popunjena."
             )
@@ -340,7 +340,7 @@ def profil_zaposleni():
 
         return redirect(url_for("stranica_zaposleni"))
 
-    return render_template("profil.html", zaposleni=zaposleni)
+    return render_template("profil_zaposlenog.html", zaposleni=zaposleni)
 
 
 @app.route("/profil/admin", methods=["GET", "POST"])
@@ -377,7 +377,7 @@ def profil_admin():
                 poruka = "Lozinka je uspešno promenjena."
 
             return render_template(
-                "profil.html",
+                "profil_admin.html",
                 admin=admin,
                 poruka=poruka
             )
@@ -390,7 +390,7 @@ def profil_admin():
 
         if not ime or not prezime or not telefon or not email:
             return render_template(
-                "profil.html",
+                "profil_admin.html",
                 admin=admin,
                 poruka="Sva polja moraju biti popunjena."
             )
@@ -407,7 +407,7 @@ def profil_admin():
 
         return redirect(url_for("stranica_admin"))
 
-    return render_template("profil.html", admin=admin)
+    return render_template("profil_admin.html", admin=admin)
 
 
 @app.route("/usluge/dodaj", methods=["POST"])
@@ -1217,11 +1217,9 @@ def rezervacija():
 
         if not izabrane_sifre:
             return render_template(
-                "izmena_rezervacije.html",
-                rezervacija=rezervacija,
-                usluge=usluge,
-                postojece_sifre=postojece_sifre,
-                greska="Morate izabrati bar jednu uslugu."
+            "rezervacija.html",
+            usluge=usluge,
+            greska="Morate izabrati bar jednu uslugu."
     )
 
         # Provera da li je ista usluga izabrana više puta
@@ -1523,15 +1521,17 @@ def rezervacija():
                 # Čuvanje svih promena u bazi
                 db.session.commit()
 
-            except Exception:
+            except Exception as e:
+                print("GREŠKA PRILIKOM ČUVANJA REZERVACIJE:", repr(e))
+                print("SQL NAREDBA:", e.statement)
+                print("PARAMETRI:", e.params)
                 db.session.rollback()
-
                 return render_template(
                     "rezervacija.html",
                     usluge=usluge,
                     prostori=prostori,
                     greska="Došlo je do greške prilikom čuvanja rezervacije."
-                )
+                    )
 
             # Povratak na stranicu klijenta nakon uspešnog čuvanja
             return redirect(url_for("stranica_klijenta"))    
