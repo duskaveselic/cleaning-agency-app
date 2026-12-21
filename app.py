@@ -219,10 +219,35 @@ def profil_klijent():
         return redirect(url_for("login"))
 
     klijent = Klijenti.query.get(session["sifra_klijenta"])
-
-    nalog = KorisnickiNalog.query.filter_by(sifra_klijenta=klijent.sifra_klijenta).first()
+    nalog = KorisnickiNalog.query.filter_by(
+        sifra_klijenta=klijent.sifra_klijenta
+    ).first()
 
     if request.method == "POST":
+
+        # PROMENA LOZINKE
+        if request.form.get("akcija") == "promena_lozinke":
+            trenutna = request.form.get("trenutna_lozinka", "")
+            nova = request.form.get("nova_lozinka", "")
+            potvrda = request.form.get("potvrda_lozinke", "")
+
+            if not trenutna or not nova or not potvrda:
+                poruka = "Popunite sva polja za promenu lozinke."
+
+            elif not check_password_hash(nalog.lozinka_naloga, trenutna):
+                poruka = "Trenutna lozinka nije ispravna."
+
+            elif nova != potvrda:
+                poruka = "Nova lozinka i potvrda se ne poklapaju."
+
+            else:
+                nalog.lozinka_naloga = generate_password_hash(nova)
+                db.session.commit()
+                poruka = "Lozinka je uspešno promenjena."
+
+            return render_template("profil.html", klijent=klijent, poruka=poruka)
+
+        # IZMENA LIČNIH PODATAKA
         ime = request.form.get("ime", "").strip()
         prezime = request.form.get("prezime", "").strip()
         telefon = request.form.get("telefon", "").strip()
@@ -245,7 +270,8 @@ def profil_klijent():
 
         db.session.commit()
 
-        return redirect (url_for("stranica_klijenta"))    
+        return redirect(url_for("stranica_klijenta"))
+
     return render_template("profil.html", klijent=klijent)
 
 
@@ -255,9 +281,39 @@ def profil_zaposleni():
         return redirect(url_for("login"))
 
     zaposleni = Zaposleni.query.get(session["sifra_zaposlenog"])
-    nalog = KorisnickiNalog.query.filter_by(sifra_zaposlenog=zaposleni.sifra_zaposlenog).first()
+    nalog = KorisnickiNalog.query.filter_by(
+        sifra_zaposlenog=zaposleni.sifra_zaposlenog
+    ).first()
 
     if request.method == "POST":
+
+        # PROMENA LOZINKE
+        if request.form.get("akcija") == "promena_lozinke":
+            trenutna = request.form.get("trenutna_lozinka", "")
+            nova = request.form.get("nova_lozinka", "")
+            potvrda = request.form.get("potvrda_lozinke", "")
+
+            if not trenutna or not nova or not potvrda:
+                poruka = "Popunite sva polja za promenu lozinke."
+
+            elif not check_password_hash(nalog.lozinka_naloga, trenutna):
+                poruka = "Trenutna lozinka nije ispravna."
+
+            elif nova != potvrda:
+                poruka = "Nova lozinka i potvrda se ne poklapaju."
+
+            else:
+                nalog.lozinka_naloga = generate_password_hash(nova)
+                db.session.commit()
+                poruka = "Lozinka je uspešno promenjena."
+
+            return render_template(
+                "profil_zaposlenog.html",
+                zaposleni=zaposleni,
+                poruka=poruka
+            )
+
+        # IZMENA LIČNIH PODATAKA
         ime = request.form.get("ime", "").strip()
         prezime = request.form.get("prezime", "").strip()
         telefon = request.form.get("telefon", "").strip()
@@ -265,11 +321,11 @@ def profil_zaposleni():
         status_zaposlenog = request.form.get("status_zaposlenog", "").strip()
 
         if not ime or not prezime or not telefon or not email or not status_zaposlenog:
-             return render_template(
-             "profil_zaposlenog.html",
-              zaposleni=zaposleni,
-              poruka="Sva polja moraju biti popunjena."
-        )   
+            return render_template(
+                "profil_zaposlenog.html",
+                zaposleni=zaposleni,
+                poruka="Sva polja moraju biti popunjena."
+            )
 
         zaposleni.ime = ime
         zaposleni.prezime = prezime
@@ -282,9 +338,10 @@ def profil_zaposleni():
 
         db.session.commit()
 
-        return redirect (url_for("stranica_zaposleni"))
-    
+        return redirect(url_for("stranica_zaposleni"))
+
     return render_template("profil_zaposlenog.html", zaposleni=zaposleni)
+
 
 @app.route("/profil/admin", methods=["GET", "POST"])
 def profil_admin():
@@ -298,6 +355,34 @@ def profil_admin():
     ).first()
 
     if request.method == "POST":
+
+        # PROMENA LOZINKE
+        if request.form.get("akcija") == "promena_lozinke":
+            trenutna = request.form.get("trenutna_lozinka", "")
+            nova = request.form.get("nova_lozinka", "")
+            potvrda = request.form.get("potvrda_lozinke", "")
+
+            if not trenutna or not nova or not potvrda:
+                poruka = "Popunite sva polja za promenu lozinke."
+
+            elif not check_password_hash(nalog.lozinka_naloga, trenutna):
+                poruka = "Trenutna lozinka nije ispravna."
+
+            elif nova != potvrda:
+                poruka = "Nova lozinka i potvrda se ne poklapaju."
+
+            else:
+                nalog.lozinka_naloga = generate_password_hash(nova)
+                db.session.commit()
+                poruka = "Lozinka je uspešno promenjena."
+
+            return render_template(
+                "profil_admin.html",
+                admin=admin,
+                poruka=poruka
+            )
+
+        # IZMENA LIČNIH PODATAKA
         ime = request.form.get("ime", "").strip()
         prezime = request.form.get("prezime", "").strip()
         telefon = request.form.get("telefon", "").strip()
@@ -323,7 +408,6 @@ def profil_admin():
         return redirect(url_for("stranica_admin"))
 
     return render_template("profil_admin.html", admin=admin)
-
 
 
 @app.route("/usluge/dodaj", methods=["POST"])

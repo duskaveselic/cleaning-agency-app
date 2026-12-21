@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 
@@ -237,6 +236,83 @@
 
                 </form>
 
+                <!-- PROMENA LOZINKE -->
+
+                <div class="form-section password-section">
+
+                <h3>Promena lozinke</h3>
+
+                    <p class="form-description">
+                        Ovde možete promeniti lozinku svog naloga.
+                    </p>
+
+                    {% if poruka %}
+                    <div class="profil-poruka">
+                        {{ poruka }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('profil_klijent') }}">
+
+                        <input type="hidden" name="akcija" value="promena_lozinke">
+
+                        <div class="forma-polje">
+                            <label for="trenutna_lozinka">Trenutna lozinka</label>
+                            <div class="password-container">
+                                <input type="password" id="trenutna_lozinka"
+                                        name="trenutna_lozinka" required>
+                                <button type="button" class="toggle-password"
+                                        onclick="prikaziLozinku('trenutna_lozinka', this)"
+                                        aria-label="Prikaži lozinku">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </button>
+                          </div>
+                        </div>
+
+        <div class="forma-polje">
+            <label for="nova_lozinka">Nova lozinka</label>
+            <div class="password-container">
+                <input type="password" id="nova_lozinka"
+                       name="nova_lozinka" required>
+                <button type="button" class="toggle-password"
+                    onclick="prikaziLozinku('nova_lozinka', this)"
+                    aria-label="Prikaži lozinku">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="forma-polje">
+            <label for="potvrda_lozinke">Potvrdite novu lozinku</label>
+            <div class="password-container">
+                <input type="password" id="potvrda_lozinke"
+                       name="potvrda_lozinke" required>
+                <button type="button" class="toggle-password"
+                    onclick="prikaziLozinku('potvrda_lozinke', this)"
+                    aria-label="Prikaži lozinku">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="save-button">
+            Promeni lozinku
+            <span>→</span>
+        </button>
+
+    </form>
+
+</div>
+
             </section>
 
         </div>
@@ -267,4 +343,18 @@
     </footer>
 
 </body>
+
+<script>
+function prikaziLozinku(id, dugme) {
+    const polje = document.getElementById(id);
+
+    if (polje.type === "password") {
+        polje.type = "text";
+        dugme.classList.add("aktivno");
+    } else {
+        polje.type = "password";
+        dugme.classList.remove("aktivno");
+    }
+}
+</script>
 </html>
