@@ -213,6 +213,209 @@ def stranica_admin():
 
     return render_template("stranica_admin.html")
 
+
+# MOJI POSLOVI ZAPOSLENOG
+
+@app.route("/zaposleni/moji-poslovi")
+def moji_poslovi():
+
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    sifra_zaposlenog = session.get("sifra_zaposlenog")
+
+    poslovi = db.session.scalars(
+        db.select(IzvrsenjePosla)
+        .join(
+            RasporedZaposlenih,
+            IzvrsenjePosla.sifra_posla == RasporedZaposlenih.sifra_posla
+        )
+        .join(
+            Rezervacije,
+            IzvrsenjePosla.sifra_rezervacije == Rezervacije.sifra_rezervacije
+        )
+        .where(
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog,
+            IzvrsenjePosla.status_izvrsenja != "Završen"
+            )
+            
+        .order_by(Rezervacije.datum_usluge.asc())
+    ).all()
+
+    podaci_poslova = []
+
+    for posao in poslovi:
+
+        rezervacija = db.session.get(
+            Rezervacije,
+            posao.sifra_rezervacije
+        )
+
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije == rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        usluge = []
+
+        for stavka in stavke:
+            usluga = db.session.get(
+                Usluge,
+                stavka.sifra_usluge
+            )
+
+            if usluga:
+                usluge.append(usluga.naziv_usluge)
+
+        podaci_poslova.append({
+            "posao": posao,
+            "rezervacija": rezervacija,
+            "prostor": prostor,
+            "usluge": usluge
+        })
+
+    return render_template(
+        "moji_poslovi.html",
+        poslovi=podaci_poslova
+    )
+
+
+# PROMENA STATUSA POSLA
+
+@app.route("/zaposleni/promeni-status-posla/<int:sifra_posla>", methods=["POST"])
+def promeni_status_posla(sifra_posla):
+
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    sifra_zaposlenog = session.get("sifra_zaposlenog")
+
+    # Provera da li je posao dodeljen prijavljenom zaposlenom
+    raspored = db.session.scalar(
+        db.select(RasporedZaposlenih).where(
+            RasporedZaposlenih.sifra_posla == sifra_posla,
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog
+        )
+    )
+
+    if not raspored:
+        return redirect(url_for("moji_poslovi"))
+
+    posao = db.session.get(IzvrsenjePosla, sifra_posla)
+
+    if not posao:
+        return redirect(url_for("moji_poslovi"))
+
+    rezervacija = db.session.get(
+        Rezervacije,
+        posao.sifra_rezervacije
+    )
+
+    if not rezervacija or rezervacija.status_rezervacije == "Otkazana":
+        return redirect(url_for("moji_poslovi"))
+
+    akcija = request.form.get("akcija")
+
+    # ZAPOSLENI POKREĆE POSAO
+    if akcija == "pokreni" and posao.status_izvrsenja == "Dodeljen posao":
+
+        posao.status_izvrsenja = "U toku"
+        posao.datum_pocetka = date.today()
+
+    # ZAPOSLENI ZAVRŠAVA POSAO
+    elif akcija == "zavrsi" and posao.status_izvrsenja == "U toku":
+
+        izvestaj = request.form.get("izvestaj_o_poslu", "").strip()
+
+        if not izvestaj:
+            return redirect(url_for("moji_poslovi"))
+
+        posao.status_izvrsenja = "Završen"
+        posao.datum_zavrsetka = date.today()
+        posao.izvestaj_o_poslu = izvestaj
+
+    db.session.commit()
+
+    return redirect(url_for("moji_poslovi"))
+
+# ISTORIJA POSLOVA ZAPOSLENOG
+
+@app.route("/zaposleni/istorija-poslova")
+def istorija_poslova():
+
+    # Provera da li je korisnik prijavljeni zaposleni
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    # Šifra trenutno prijavljenog zaposlenog
+    sifra_zaposlenog = session.get("sifra_zaposlenog")
+
+    # Učitavanje završenih poslova dodeljenih zaposlenom
+    poslovi = db.session.scalars(
+        db.select(IzvrsenjePosla).join(
+            RasporedZaposlenih,
+            IzvrsenjePosla.sifra_posla ==
+            RasporedZaposlenih.sifra_posla
+        ).where(
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog,
+            IzvrsenjePosla.status_izvrsenja == "Završen"
+        ).order_by(
+            IzvrsenjePosla.datum_zavrsetka.desc()
+        )
+    ).all()
+
+    # Priprema dodatnih podataka za svaki posao
+    podaci_poslova = []
+
+    for posao in poslovi:
+
+        # Učitavanje rezervacije povezane sa poslom
+        rezervacija = db.session.get(
+            Rezervacije,
+            posao.sifra_rezervacije
+        )
+
+        if rezervacija is None:
+            continue
+
+        # Učitavanje prostora na kome je posao obavljen
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        # Učitavanje usluga iz rezervacije
+        usluge = db.session.scalars(
+            db.select(Usluge).join(
+                StavkeRezervacije,
+                Usluge.sifra_usluge ==
+                StavkeRezervacije.sifra_usluge
+            ).where(
+                StavkeRezervacije.sifra_rezervacije ==
+                rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        podaci_poslova.append({
+            "posao": posao,
+            "rezervacija": rezervacija,
+            "prostor": prostor,
+            "usluge": usluge
+        })
+
+    return render_template(
+        "istorija_poslova.html",
+        poslovi=podaci_poslova
+    )
+
+
+
 @app.route("/profil/klijent", methods=["GET", "POST"])
 def profil_klijent():
     if session.get("uloga") != "klijent":

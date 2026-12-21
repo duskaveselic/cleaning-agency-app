@@ -42,31 +42,47 @@
         >
 
         <h2>Izbor usluga</h2>
-
+<div class="usluge-lista">
         {% for usluga in usluge %}
 
-            <div>
-                <label>
-                    <input
-                        type="checkbox"
-                        name="usluge"
-                        value="{{ usluga.sifra_usluge }}"
-                        {% if usluga.sifra_usluge in postojece_sifre %}
-                            checked
-                        {% endif %}
-                    >
+    <div class="usluga-item">
 
-                    {{ usluga.naziv_usluge }}
-                </label>
+        {% if usluga.slika_usluge %}
+            <img
+                src="{{ url_for('static', filename=usluga.slika_usluge) }}"
+                alt="{{ usluga.naziv_usluge }}"
+                class="usluga-slika"
+            >
+        {% endif %}
 
-                <p>{{ usluga.opis_usluge }}</p>
-                <p>Cena: {{ usluga.cena_usluge }} RSD</p>
-                <p>Trajanje: {{ usluga.trajanje_usluge }} minuta</p>
-            </div>
+        <div class="usluga-podaci">
 
-        {% else %}
-            <p>Trenutno nema dostupnih usluga.</p>
-        {% endfor %}
+            <label>
+                <input
+                    type="checkbox"
+                    name="usluge"
+                    value="{{ usluga.sifra_usluge }}"
+                    {% if usluga.sifra_usluge in postojece_sifre %}
+                        checked
+                    {% endif %}
+                >
+
+                {{ usluga.naziv_usluge }}
+            </label>
+
+            <p>{{ usluga.opis_usluge }}</p>
+            <p>Cena: {{ usluga.cena_usluge }} RSD</p>
+            <p>Trajanje: {{ usluga.trajanje_usluge }} minuta</p>
+
+        </div>
+
+    </div>
+
+{% else %}
+    <p>Trenutno nema dostupnih usluga.</p>
+{% endfor %}
+
+</div>
 
         <button type="submit">Sačuvaj izmene</button>
 

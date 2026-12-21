@@ -12,10 +12,10 @@ html {
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f2f5f2;
-    color: #263b32;
+    background-color: #f1f5f6;
+    color: #263b3e;
     min-height: 100vh;
-    padding: 60px 25px 80px;
+    padding: 55px 25px 80px;
 }
 
 
@@ -24,10 +24,13 @@ body {
 h1 {
     max-width: 850px;
     margin: 0 auto 40px;
-    color: #263b32;
-    font-size: 38px;
+    padding-bottom: 18px;
+    color: #255e66;
+    font-size: 32px;
+    font-weight: bold;
     line-height: 1.3;
     text-align: center;
+    border-bottom: 3px solid #3ea8c9;
 }
 
 
@@ -39,12 +42,12 @@ h2 {
     margin: 30px auto 20px;
     max-width: 850px;
     padding-bottom: 12px;
-    border-bottom: 2px solid #e3f3f5;
+    border-bottom: 2px solid #dce7e9;
 }
 
 h3 {
     color: #255e66;
-    font-size: 17px;
+    font-size: 18px;
     margin: 25px 0 12px;
 }
 
@@ -52,7 +55,7 @@ h3 {
 /* TEKST */
 
 p {
-    color: #748078;
+    color: #718184;
     font-size: 14px;
     line-height: 1.8;
     margin-bottom: 12px;
@@ -66,12 +69,10 @@ form {
     width: 100%;
     margin: 0 auto 30px;
     padding: 35px;
-
     background-color: #ffffff;
     border-radius: 14px;
-    border: 1px solid rgba(37, 94, 102, 0.06);
-
-    box-shadow: 0 5px 20px rgba(37, 94, 102, 0.05);
+    border: 1px solid #e0e9eb;
+    box-shadow: 0 8px 30px rgba(37, 94, 102, 0.08);
 }
 
 
@@ -94,16 +95,12 @@ select {
     padding: 13px 14px;
     margin-top: 9px;
     margin-bottom: 22px;
-
     background-color: #ffffff;
-    color: #263b32;
-
-    border: 1px solid #dce6e3;
+    color: #263b3e;
+    border: 1px solid #dce7e9;
     border-radius: 7px;
-
     font-family: Arial, sans-serif;
     font-size: 14px;
-
     transition: 0.2s;
 }
 
@@ -118,7 +115,7 @@ select:focus {
 /* OZNAKE POLJA */
 
 label {
-    color: #263b32;
+    color: #465b5e;
     font-size: 14px;
     cursor: pointer;
 }
@@ -147,37 +144,34 @@ input[type="checkbox"] {
 }
 
 .usluga-item {
-    background-color: #ffffff;
     padding: 25px;
-
-    border: 1px solid rgba(37, 94, 102, 0.10);
-    border-radius: 14px;
-
-    box-shadow: 0 5px 20px rgba(37, 94, 102, 0.04);
-
+    background-color: #ffffff;
+    border: 1px solid #dce7e9;
+    border-left: 5px solid #3ea8c9;
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgba(37, 94, 102, 0.05);
     transition: 0.25s;
 }
 
 .usluga-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(37, 94, 102, 0.10);
-    border-color: #48badd;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(37, 94, 102, 0.12);
+    border-color: #a9d6e0;
+    border-left-color: #255e66;
 }
 
 .usluga-item label {
     display: flex;
     align-items: center;
     gap: 8px;
-
     color: #255e66;
     font-size: 15px;
     font-weight: bold;
-
     margin-bottom: 14px;
 }
 
 .usluga-item p {
-    color: #748078;
+    color: #718184;
     font-size: 13px;
     margin-bottom: 6px;
 }
@@ -187,25 +181,24 @@ input[type="checkbox"] {
 
 button {
     display: inline-block;
-    padding: 13px 27px;
+    min-height: 43px;
+    padding: 0 22px;
     margin-top: 20px;
-
-    background-color: #3ea8c9;
+    background-color: #255e66;
     color: #ffffff;
-
     border: none;
     border-radius: 7px;
-
     font-family: Arial, sans-serif;
     font-size: 14px;
     font-weight: bold;
-
     cursor: pointer;
     transition: 0.25s;
 }
 
 button:hover {
-    background-color: #255e66;
+    background-color: #3ea8c9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(37, 94, 102, 0.15);
 }
 
 
@@ -231,22 +224,20 @@ form label:has(input[type="radio"]) {
     align-items: center;
     margin: 8px 12px 8px 0;
     padding: 10px 15px;
-
-    background-color: #e3f3f5;
-    border: 1px solid #d2e9ed;
+    background-color: #f0f8fa;
+    border: 1px solid #dce7e9;
     border-radius: 7px;
-
     color: #255e66;
     transition: 0.2s;
 }
 
 form label:has(input[type="radio"]):hover {
-    background-color: #d5edf2;
+    background-color: #e3f3f5;
     border-color: #3ea8c9;
 }
 
 
-/* TABLETI */
+/* PRILAGODJAVANJE TABLETU */
 
 @media (max-width: 800px) {
 
@@ -255,7 +246,7 @@ form label:has(input[type="radio"]):hover {
     }
 
     h1 {
-        font-size: 34px;
+        font-size: 29px;
     }
 
     form {
@@ -268,7 +259,7 @@ form label:has(input[type="radio"]):hover {
 }
 
 
-/* MOBILNI TELEFONI */
+/* PRILAGODJAVANJE TELEFONU */
 
 @media (max-width: 550px) {
 
@@ -277,12 +268,16 @@ form label:has(input[type="radio"]):hover {
     }
 
     h1 {
-        font-size: 29px;
+        font-size: 24px;
         margin-bottom: 30px;
     }
 
     h2 {
         font-size: 20px;
+    }
+
+    h3 {
+        font-size: 16px;
     }
 
     form {
@@ -299,7 +294,9 @@ form label:has(input[type="radio"]):hover {
 
 }
 
-/* Uklanjanje strelica iz numeričkih polja */
+
+/* UKLANJANJE STRELICA IZ NUMERICKIH POLJA */
+
 input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
@@ -309,4 +306,96 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
+}
+/* LISTA USLUGA */
+
+.usluge-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 20px 0 25px;
+}
+
+
+/* KARTICA USLUGE */
+
+.usluga-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    background-color: #ffffff;
+    border: 1px solid #dce7e9;
+    border-left: 4px solid #3ea8c9;
+    border-radius: 10px;
+    transition: 0.25s;
+}
+
+.usluga-item:hover {
+    border-color: #a9d6e0;
+    border-left-color: #255e66;
+    box-shadow: 0 5px 15px rgba(37, 94, 102, 0.09);
+}
+
+
+/* SLIKA USLUGE */
+
+.usluga-slika {
+    width: 105px;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+
+/* PODACI O USLUZI */
+
+.usluga-podaci {
+    flex: 1;
+    min-width: 0;
+}
+
+.usluga-podaci label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #255e66;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.usluga-podaci input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.usluga-podaci p {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+
+/* TELEFONI */
+
+@media (max-width: 550px) {
+
+    .usluga-item {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .usluga-slika {
+        width: 80px;
+        height: 80px;
+    }
+
+    .usluga-podaci label {
+        font-size: 13px;
+    }
+
+    .usluga-podaci p {
+        font-size: 12px;
+    }
 }

@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Istorija poslova | Čista desetka</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='istorija_poslova.css') }}">
+</head>
+
+<body>
+
+    <div class="istorija-container">
+
+        <header class="stranica-header">
+            <a href="{{ url_for('stranica_zaposleni') }}" class="nazad-link">
+                ← Nazad na početnu
+            </a>
+
+            <h1>Istorija poslova</h1>
+
+            <p>Pregled svih poslova koje ste uspešno završili.</p>
+        </header>
+
+        <main>
+
+            {% if poslovi %}
+
+                <div class="poslovi-lista">
+
+                    {% for podatak in poslovi %}
+
+                        <article class="posao-kartica">
+
+                            <div class="kartica-header">
+                                <h2>Posao #{{ podatak.posao.sifra_posla }}</h2>
+
+                                <span class="status-zavrsen">
+                                    Završen
+                                </span>
+                            </div>
+
+                            <div class="posao-podaci">
+
+                                <p>
+                                    <strong>Adresa:</strong>
+
+                                    {% if podatak.prostor %}
+                                        {{ podatak.prostor.adresa_prostora }}
+                                    {% else %}
+                                        Nije dostupna
+                                    {% endif %}
+                                </p>
+
+                                <p>
+                                    <strong>Datum dodele:</strong>
+
+                                    {{ podatak.posao.datum_dodele.strftime('%d.%m.%Y.') if podatak.posao.datum_dodele else 'Nije evidentiran' }}
+                                </p>
+
+                                <p>
+                                    <strong>Datum početka:</strong>
+
+                                    {{ podatak.posao.datum_pocetka.strftime('%d.%m.%Y.') if podatak.posao.datum_pocetka else 'Nije evidentiran' }}
+                                </p>
+
+                                <p>
+                                    <strong>Datum završetka:</strong>
+
+                                    {{ podatak.posao.datum_zavrsetka.strftime('%d.%m.%Y.') if podatak.posao.datum_zavrsetka else 'Nije evidentiran' }}
+                                </p>
+
+                                <div class="usluge-podaci">
+                                    <strong>Obavljene usluge:</strong>
+
+                                    {% if podatak.usluge %}
+                                        <ul>
+                                            {% for usluga in podatak.usluge %}
+                                                <li>{{ usluga.naziv_usluge }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p>Nema evidentiranih usluga.</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="izvestaj-podaci">
+                                    <strong>Izveštaj o poslu:</strong>
+
+                                    <p>
+                                        {{ podatak.posao.izvestaj_o_poslu or 'Nije unet izveštaj.' }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="prazna-istorija">
+                    <h2>Još uvek nemate završenih poslova</h2>
+
+                    <p>
+                        Ovde će se prikazivati poslovi koje ste završili.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 /* OSNOVNA PODESAVANJA */
+
 * {
     margin: 0;
     padding: 0;
@@ -11,9 +12,9 @@ html {
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f2f5f2;
-    color: #263b32;
+    background-color: #f1f5f6;
     min-height: 100vh;
+    color: #263b3e;
 }
 
 
@@ -22,11 +23,12 @@ body {
 .moji-prostori-container {
     width: 90%;
     max-width: 1100px;
-    margin: 50px auto;
-    padding: 35px;
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    margin: 55px auto;
+    padding: 45px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(37, 94, 102, 0.10);
+    border: 1px solid #e0e9eb;
 }
 
 
@@ -34,14 +36,18 @@ body {
 
 .moji-prostori-container h1 {
     color: #255e66;
-    margin-bottom: 10px;
-    font-size: 28px;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid #3ea8c9;
 }
 
 .moji-prostori-container .subtitle {
     color: #718184;
-    margin-bottom: 30px;
-    line-height: 1.6;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 35px;
 }
 
 
@@ -50,69 +56,93 @@ body {
 .prostori-lista {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
+    gap: 22px;
 }
 
 
 /* KARTICA PROSTORA */
 
 .prostor-kartica {
-    padding: 24px;
-    background-color: #f8faf9;
-    border: 1px solid #dce6e5;
-    border-radius: 10px;
-    transition: 0.2s;
+    position: relative;
+    padding: 28px 30px;
+    background-color: #ffffff;
+    border: 1px solid #dce7e9;
+    border-left: 5px solid #3ea8c9;
+    border-radius: 11px;
+    transition: 0.25s;
+    box-shadow: 0 3px 12px rgba(37, 94, 102, 0.05);
 }
 
 .prostor-kartica:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(37, 94, 102, 0.12);
+    border-color: #a9d6e0;
+    border-left-color: #255e66;
 }
+
+
+/* PODNASLOV KARTICE */
 
 .prostor-kartica h2 {
     color: #255e66;
-    font-size: 20px;
-    margin-bottom: 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #dce6e5;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #dce7e9;
 }
 
+
+/* PODACI O PROSTORU */
+
 .prostor-kartica p {
-    color: #263b3e;
-    margin-bottom: 12px;
-    line-height: 1.5;
+    color: #465b5e;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 13px;
     overflow-wrap: anywhere;
 }
 
 .prostor-kartica strong {
     color: #255e66;
+    font-weight: bold;
 }
 
 
 /* DUGME ZA BRISANJE */
 
 .obrisi-dugme {
-    margin-top: 15px;
-    padding: 11px 18px;
-    background-color: #a94442;
-    color: white;
+    min-height: 43px;
+    padding: 0 20px;
+    margin-top: 12px;
     border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
+    border-radius: 7px;
+    background-color: #c94b4b;
+    color: #ffffff;
+    font-size: 13px;
     font-weight: bold;
-    transition: 0.2s;
+    cursor: pointer;
+    transition: 0.25s;
 }
 
 .obrisi-dugme:hover {
-    background-color: #873532;
+    background-color: #a92f35;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(169, 47, 53, 0.18);
 }
 
 
 /* PORUKA KADA NEMA PROSTORA */
 
 .nema-prostora {
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
     color: #718184;
-    padding: 25px 0;
+    font-size: 15px;
+    background-color: #f5f9fa;
+    border: 1px dashed #b9d0d5;
+    border-radius: 10px;
 }
 
 
@@ -120,18 +150,44 @@ body {
 
 .nazad-dugme {
     display: inline-block;
-    margin-top: 15px;
-    color: #255e66;
+    margin-top: 22px;
+    padding: 12px 20px;
+    color: #ffffff;
+    background-color: #255e66;
+    border-radius: 7px;
+    font-size: 14px;
     font-weight: bold;
     text-decoration: none;
+    transition: 0.25s;
 }
 
 .nazad-dugme:hover {
-    color: #3ea8c9;
+    background-color: #3ea8c9;
+    transform: translateY(-2px);
 }
 
 
-/* PRILAGOĐAVANJE TELEFONU */
+/* PRILAGODJAVANJE TABLETU */
+
+@media (max-width: 900px) {
+
+    .moji-prostori-container {
+        width: 94%;
+        padding: 32px;
+        margin: 35px auto;
+    }
+
+    .moji-prostori-container h1 {
+        font-size: 28px;
+    }
+
+    .prostor-kartica {
+        padding: 23px;
+    }
+}
+
+
+/* PRILAGODJAVANJE TELEFONU */
 
 @media (max-width: 600px) {
 
@@ -139,18 +195,41 @@ body {
         width: 94%;
         padding: 22px;
         margin: 25px auto;
+        border-radius: 10px;
     }
 
     .moji-prostori-container h1 {
-        font-size: 23px;
+        font-size: 24px;
+    }
+
+    .moji-prostori-container .subtitle {
+        font-size: 13px;
+        margin-bottom: 25px;
+    }
+
+    .prostori-lista {
+        grid-template-columns: 1fr;
+        gap: 18px;
     }
 
     .prostor-kartica {
-        padding: 17px;
+        padding: 19px;
     }
 
     .prostor-kartica h2 {
         font-size: 18px;
     }
 
+    .prostor-kartica p {
+        font-size: 13px;
+    }
+
+    .obrisi-dugme {
+        width: 100%;
+    }
+
+    .nazad-dugme {
+        width: 100%;
+        text-align: center;
+    }
 }

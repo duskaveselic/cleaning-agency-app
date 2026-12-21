@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='moji_poslovi.css') }}">
+
+    <title>Moji poslovi | Čista Desetka</title>
+</head>
+
+<body>
+
+    <header class="zaglavlje">
+        <div class="logo">Čista Desetka</div>
+
+        <a href="{{ url_for('stranica_zaposleni') }}" class="nazad">
+            Nazad na početnu
+        </a>
+    </header>
+
+    <main class="glavni-kontejner">
+
+        <section class="naslovna-sekcija">
+            <p class="oznaka">ZAPOSLENI</p>
+            <h1>Moji poslovi</h1>
+            <p>Pregledajte svoje dodeljene poslove i ažurirajte njihov status.</p>
+        </section>
+
+        {% if poslovi %}
+
+            <section class="lista-poslova">
+
+                {% for podatak in poslovi %}
+
+                    {% set posao = podatak.posao %}
+                    {% set rezervacija = podatak.rezervacija %}
+                    {% set prostor = podatak.prostor %}
+
+                    <article class="kartica-posla">
+
+                        <div class="kartica-zaglavlje">
+
+                            <div>
+                                <h2>Posao #{{ posao.sifra_posla }}</h2>
+
+                                <p class="datum">
+                                    Datum usluge:
+                                    {{ rezervacija.datum_usluge.strftime('%d.%m.%Y.') }}
+                                </p>
+                            </div>
+
+                            {% if rezervacija.status_rezervacije == "Otkazana" %}
+
+                                <span class="status otkazano">Otkazano</span>
+
+                            {% elif posao.status_izvrsenja == "Dodeljen posao" %}
+
+                                <span class="status predstoji">Predstoji</span>
+
+                            {% elif posao.status_izvrsenja == "U toku" %}
+
+                                <span class="status u-toku">U toku</span>
+
+                            {% else %}
+
+                                <span class="status">{{ posao.status_izvrsenja }}</span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="detalji-posla">
+
+                            <div class="detalj">
+                                <span>Adresa prostora</span>
+                                <p>{{ prostor.adresa }}</p>
+                            </div>
+
+                            <div class="detalj">
+                                <span>Tip prostora</span>
+                                <p>{{ prostor.tip_prostora }}</p>
+                            </div>
+
+                            <div class="detalj">
+                                <span>Površina</span>
+                                <p>{{ prostor.povrsina }} m²</p>
+                            </div>
+
+                            <div class="detalj">
+                                <span>Vreme usluge</span>
+                                <p>{{ rezervacija.vreme_usluge }}</p>
+                            </div>
+
+                        </div>
+
+                        <div class="usluge-sekcija">
+                            <h3>Izabrane usluge</h3>
+
+                            <ul>
+                                {% for usluga in podatak.usluge %}
+                                    <li>{{ usluga }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        {% if rezervacija.status_rezervacije == "Otkazana" %}
+
+                            <p class="poruka-otkazano">
+                                Ova rezervacija je otkazana.
+                            </p>
+
+                        {% elif posao.status_izvrsenja == "Dodeljen posao" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('promeni_status_posla', sifra_posla=posao.sifra_posla) }}">
+
+                                <input type="hidden" name="akcija" value="pokreni">
+
+                                <button type="submit" class="dugme pokreni">
+                                    Započni posao
+                                </button>
+
+                            </form>
+
+                        {% elif posao.status_izvrsenja == "U toku" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('promeni_status_posla', sifra_posla=posao.sifra_posla) }}">
+
+                                <input type="hidden" name="akcija" value="zavrsi">
+
+                                <label for="izvestaj-{{ posao.sifra_posla }}">
+                                    Izveštaj o obavljenom poslu
+                                </label>
+
+                                <textarea
+                                    id="izvestaj-{{ posao.sifra_posla }}"
+                                    name="izvestaj_o_poslu"
+                                    placeholder="Unesite izveštaj o obavljenom poslu..."
+                                    required></textarea>
+
+                                <button type="submit" class="dugme zavrsi">
+                                    Završi posao
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% else %}
+
+            <section class="prazna-lista">
+                <h2>Trenutno nemate dodeljenih poslova</h2>
+                <p>Kada vam administrator dodeli posao, on će se prikazati ovde.</p>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

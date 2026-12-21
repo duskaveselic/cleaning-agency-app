@@ -38,6 +38,7 @@
 
 
         
+
 <div class="dashboard-cards">
 
     <!-- MOJ PROFIL -->
@@ -60,23 +61,22 @@
         <p>
             Pregledajte poslove koje ste ranije obavili.
         </p>
-        <a href="#" class="card-link">
+        <a href="{{ url_for('istorija_poslova') }}" class="card-link">
             Pogledajte više →
         </a>
     </article>
 
-
-    <!-- MOJI POSLOVI -->
-    <article class="dashboard-card">
-        <div class="card-icon">✓</div>
-        <h3>Moji poslovi</h3>
-        <p>
-            Pregledajte poslove koji su vam dodeljeni.
-        </p>
-        <a href="#poslovi" class="card-link">
-            Pogledajte više →
-        </a>
-    </article>
+<!-- MOJI POSLOVI -->
+<article class="dashboard-card">
+    <div class="card-icon">✓</div>
+    <h3>Moji poslovi</h3>
+    <p>
+        Pregledajte poslove koji su vam dodeljeni.
+    </p>
+    <a href="{{ url_for('moji_poslovi') }}" class="card-link">
+        Pogledajte više →
+    </a>
+</article>
 
 
     <!-- MOJ RASPORED -->
