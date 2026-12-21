@@ -18,7 +18,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     password="",
     host="127.0.0.1",
     port=3306,
-    database="agencija_ciscenje",
+    database="agencija_ciscenje_koleginica",
     query={"charset": "utf8mb4"},
 )
 
