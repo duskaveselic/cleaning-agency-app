@@ -1476,7 +1476,7 @@ def rezervacija():
             izabrani_prostor=izabrani_prostor,
             novi_prostor=novi_prostor,
             slobodni_termini=slobodni_termini,
-            korak=2
+            korak=1
         ) 
 
     # Prikaz forme prilikom prvog otvaranja stranice

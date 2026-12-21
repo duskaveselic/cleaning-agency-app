@@ -176,7 +176,33 @@
     <p>Izaberite termin za čišćenje:</p>
 
     {% if slobodni_termini %}
+        
         <form method="POST" action="{{ url_for('rezervacija') }}">
+
+            <input type="hidden" name="korak" value="2">
+
+            <input type="hidden" name="datum_usluge"
+                value="{{ datum_usluge.strftime('%Y-%m-%d') }}">
+
+            <input type="hidden" name="izbor_prostora"
+                value="{{ 'postojeci' if izabrani_prostor else 'novi' }}">
+
+            {% if izabrani_prostor %}
+                <input type="hidden" name="sifra_prostora"
+                    value="{{ izabrani_prostor.sifra_prostora }}">
+            {% else %}
+                <input type="hidden" name="adresa_prostora"
+                    value="{{ novi_prostor.adresa_prostora }}">
+                <input type="hidden" name="povrsina"
+                    value="{{ novi_prostor.povrsina }}">
+                <input type="hidden" name="tip_prostora"
+                    value="{{ novi_prostor.tip_prostora }}">
+            {% endif %}
+
+            {% for usluga in izabrane_usluge %}
+                <input type="hidden" name="usluge"
+                    value="{{ usluga.sifra_usluge }}">
+            {% endfor %}
 
             {% for termin in slobodni_termini %}
                 <label>
@@ -194,6 +220,7 @@
             <button type="submit">Nastavi</button>
 
         </form>
+
     {% else %}
         <p>Nema slobodnih termina za izabrani datum.</p>
     {% endif %}
