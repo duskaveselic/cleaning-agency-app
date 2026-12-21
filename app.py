@@ -308,7 +308,7 @@ def profil_zaposleni():
                 poruka = "Lozinka je uspešno promenjena."
 
             return render_template(
-                "profil_zaposlenog.html",
+                "profil.html",
                 zaposleni=zaposleni,
                 poruka=poruka
             )
@@ -322,7 +322,7 @@ def profil_zaposleni():
 
         if not ime or not prezime or not telefon or not email or not status_zaposlenog:
             return render_template(
-                "profil_zaposlenog.html",
+                "profil.html",
                 zaposleni=zaposleni,
                 poruka="Sva polja moraju biti popunjena."
             )
@@ -340,7 +340,7 @@ def profil_zaposleni():
 
         return redirect(url_for("stranica_zaposleni"))
 
-    return render_template("profil_zaposlenog.html", zaposleni=zaposleni)
+    return render_template("profil.html", zaposleni=zaposleni)
 
 
 @app.route("/profil/admin", methods=["GET", "POST"])
@@ -377,7 +377,7 @@ def profil_admin():
                 poruka = "Lozinka je uspešno promenjena."
 
             return render_template(
-                "profil_admin.html",
+                "profil.html",
                 admin=admin,
                 poruka=poruka
             )
@@ -390,7 +390,7 @@ def profil_admin():
 
         if not ime or not prezime or not telefon or not email:
             return render_template(
-                "profil_admin.html",
+                "profil.html",
                 admin=admin,
                 poruka="Sva polja moraju biti popunjena."
             )
@@ -407,7 +407,7 @@ def profil_admin():
 
         return redirect(url_for("stranica_admin"))
 
-    return render_template("profil_admin.html", admin=admin)
+    return render_template("profil.html", admin=admin)
 
 
 @app.route("/usluge/dodaj", methods=["POST"])
