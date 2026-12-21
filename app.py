@@ -610,6 +610,15 @@ def admin_rezervacije():
             zahtev.sifra_rezervacije
         )
 
+        # Provera da li rezervacija povezana sa zahtevom postoji
+        if rezervacija is None:
+            print(
+                f"UPOZORENJE: Zahtev {zahtev.sifra_zahteva} "
+                f"povezan je sa nepostojećom rezervacijom "
+                f"{zahtev.sifra_rezervacije}."
+            )
+            continue
+
         klijent = db.session.get(
             Klijenti,
             rezervacija.sifra_klijenta
@@ -1113,17 +1122,23 @@ def rezervacija():
     ).all()
 
     if request.method == "POST":
+        print("POST ZAHTEV JE PRIMLJEN")
+        print("PODACI FORME:", request.form.to_dict())
+        print("IZABRANE USLUGE:", request.form.getlist("usluge"))
+        print("DATUM:", request.form.get("datum_usluge"))
+        print("IZBOR PROSTORA:", request.form.get("izbor_prostora"))
 
         # Preuzimanje izabranih usluga
         izabrane_sifre = request.form.getlist("usluge")
 
         if not izabrane_sifre:
             return render_template(
-                "rezervacija.html",
-                usluge=usluge,
-                prostori=prostori,
-                greska="Morate izabrati bar jednu uslugu."
-            )
+            "izmena_rezervacije.html",
+            rezervacija=rezervacija,
+            usluge=usluge,
+            postojece_sifre=postojece_sifre,
+            greska="Morate izabrati bar jednu uslugu."
+    )
 
         # Provera da li je ista usluga izabrana više puta
         if len(izabrane_sifre) != len(set(izabrane_sifre)):
@@ -1311,6 +1326,10 @@ def rezervacija():
         # Pronalaženje slobodnih termina
         slobodni_termini = []
 
+        print("IZABRANE USLUGE:", izabrane_usluge)
+        print("UKUPNO TRAJANJE:", ukupno_trajanje)
+        print("DATUM:", datum_usluge)
+
         pocetak_radnog_vremena = datetime.combine(
             datum_usluge, time(8, 0)
         )
@@ -1337,8 +1356,11 @@ def rezervacija():
 
                 if not zauzet:
                     slobodni_termini.append(termin.strftime("%H:%M"))
+                    print("SLOBODNI TERMINI:", slobodni_termini)
 
             termin += timedelta(minutes=30)
+            print("SLOBODNI TERMINI:", slobodni_termini)
+           
 
         # Završna potvrda i čuvanje rezervacije
         if request.form.get("korak") == "3":
@@ -1475,6 +1497,7 @@ def rezervacija():
             izabrane_usluge=izabrane_usluge,
             izabrani_prostor=izabrani_prostor,
             novi_prostor=novi_prostor,
+            datum_usluge=datum_usluge,
             slobodni_termini=slobodni_termini,
             korak=1
         ) 
@@ -1769,7 +1792,7 @@ def izmeni_rezervaciju(sifra_rezervacije):
                     greska="Izabrani termin nije slobodan."
                 )
             
-        # Kreiranje zahteva za izmenu rezervacije
+# Kreiranje zahteva za izmenu rezervacije
         try:
             zahtev = ZahteviIzmenaRezervacije(
                 sifra_rezervacije=sifra_rezervacije,
@@ -1792,7 +1815,12 @@ def izmeni_rezervaciju(sifra_rezervacije):
 
             db.session.commit()
 
-        except Exception:
+        except Exception as e:
+            print(
+                "GREŠKA PRILIKOM SLANJA ZAHTEVA ZA IZMENU:",
+                repr(e)
+            )
+
             db.session.rollback()
 
             return render_template(
@@ -1803,9 +1831,10 @@ def izmeni_rezervaciju(sifra_rezervacije):
                 greska="Došlo je do greške prilikom slanja zahteva za izmenu."
             )
 
-        return redirect(url_for("moje_rezervacije"))    
+        # Ako je zahtev uspešno sačuvan, vraćamo klijenta na rezervacije
+        return redirect(url_for("moje_rezervacije"))
 
-        
+    # Prikaz stranice prilikom GET zahteva
     return render_template(
         "izmena_rezervacije.html",
         rezervacija=rezervacija,
