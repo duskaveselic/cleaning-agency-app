@@ -171,63 +171,70 @@
 
     </form>
 
-    {% else %}
+        {% else %}
 
-    <h2>Izbor slobodnog termina</h2>
+        <h2>Izbor slobodnog termina</h2>
 
-    <p>Izaberite termin za čišćenje:</p>
+        <p>Izaberite termin za čišćenje:</p>
 
-    {% if slobodni_termini %}
-        
-        <form method="POST" action="{{ url_for('rezervacija') }}">
+        {% if slobodni_termini %}
 
-            <input type="hidden" name="korak" value="2">
+            <form method="POST" action="{{ url_for('rezervacija') }}">
 
-            <input type="hidden" name="datum_usluge"
-                value="{{ datum_usluge.strftime('%Y-%m-%d') }}">
+                <input type="hidden" name="korak" value="2">
 
-            <input type="hidden" name="izbor_prostora"
-                value="{{ 'postojeci' if izabrani_prostor else 'novi' }}">
+                <input type="hidden" name="datum_usluge"
+                       value="{{ datum_usluge.strftime('%Y-%m-%d') }}">
 
-            {% if izabrani_prostor %}
-                <input type="hidden" name="sifra_prostora"
-                    value="{{ izabrani_prostor.sifra_prostora }}">
-            {% else %}
-                <input type="hidden" name="adresa_prostora"
-                    value="{{ novi_prostor.adresa_prostora }}">
-                <input type="hidden" name="povrsina"
-                    value="{{ novi_prostor.povrsina }}">
-                <input type="hidden" name="tip_prostora"
-                    value="{{ novi_prostor.tip_prostora }}">
-            {% endif %}
+                <input type="hidden" name="izbor_prostora"
+                       value="{{ 'postojeci' if izabrani_prostor else 'novi' }}">
 
-            {% for usluga in izabrane_usluge %}
-                <input type="hidden" name="usluge"
-                    value="{{ usluga.sifra_usluge }}">
-            {% endfor %}
+                {% if izabrani_prostor %}
+                    <input type="hidden" name="sifra_prostora"
+                           value="{{ izabrani_prostor.sifra_prostora }}">
+                {% else %}
+                    <input type="hidden" name="adresa_prostora"
+                           value="{{ novi_prostor.adresa_prostora }}">
 
-            {% for termin in slobodni_termini %}
-                <label>
-                    <input
-                        type="radio"
-                        name="vreme_usluge"
-                        value="{{ termin }}"
-                        required
-                    >
-                    {{ termin }}
-                </label>
-                <br>
-            {% endfor %}
+                    <input type="hidden" name="povrsina"
+                           value="{{ novi_prostor.povrsina }}">
 
-            <button type="submit">Nastavi</button>
+                    <input type="hidden" name="tip_prostora"
+                           value="{{ novi_prostor.tip_prostora }}">
+                {% endif %}
 
-        </form>
+                {% for usluga in izabrane_usluge %}
+                    <input type="hidden" name="usluge"
+                           value="{{ usluga.sifra_usluge }}">
+                {% endfor %}
 
-    {% else %}
-        <p>Nema slobodnih termina za izabrani datum.</p>
-    {% endif %}
+                <label for="vreme_usluge">Slobodni termini:</label>
+
+                <select id="vreme_usluge" name="vreme_usluge" required>
+
+                    <option value="">Izaberite termin</option>
+
+                    {% for termin in slobodni_termini %}
+                        <option value="{{ termin }}">
+                            {{ termin }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">Nastavi</button>
+
+            </form>
+
+        {% else %}
+
+            <p>Nema slobodnih termina za izabrani datum.</p>
+
+        {% endif %}
 
     {% endif %}
 
 </body>
 </html>
+
+    
