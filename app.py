@@ -18,7 +18,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
     password="",
     host="127.0.0.1",
     port=3306,
-    database="agencija_ciscenje_koleginica",
+    database="agencija_ciscenje",
     query={"charset": "utf8mb4"},
 )
 
@@ -1217,10 +1217,8 @@ def rezervacija():
 
         if not izabrane_sifre:
             return render_template(
-            "izmena_rezervacije.html",
-            rezervacija=rezervacija,
+            "rezervacija.html",
             usluge=usluge,
-            postojece_sifre=postojece_sifre,
             greska="Morate izabrati bar jednu uslugu."
     )
 
@@ -1523,15 +1521,17 @@ def rezervacija():
                 # Čuvanje svih promena u bazi
                 db.session.commit()
 
-            except Exception:
+            except Exception as e:
+                print("GREŠKA PRILIKOM ČUVANJA REZERVACIJE:", repr(e))
+                print("SQL NAREDBA:", e.statement)
+                print("PARAMETRI:", e.params)
                 db.session.rollback()
-
                 return render_template(
                     "rezervacija.html",
                     usluge=usluge,
                     prostori=prostori,
                     greska="Došlo je do greške prilikom čuvanja rezervacije."
-                )
+                    )
 
             # Povratak na stranicu klijenta nakon uspešnog čuvanja
             return redirect(url_for("stranica_klijenta"))    
