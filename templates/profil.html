@@ -12,25 +12,43 @@
 
 <body>
 
+    {% if session.get('uloga') == 'klijent' %}
+        {% set korisnik = klijent %}
+        {% set ruta_profil = 'profil_klijent' %}
+        {% set ruta_pocetna = 'stranica_klijenta' %}
+
+    {% elif session.get('uloga') == 'zaposleni' %}
+        {% set korisnik = zaposleni %}
+        {% set ruta_profil = 'profil_zaposleni' %}
+        {% set ruta_pocetna = 'stranica_zaposleni' %}
+
+    {% elif session.get('uloga') == 'administrator' %}
+        {% set korisnik = admin %}
+        {% set ruta_profil = 'profil_admin' %}
+        {% set ruta_pocetna = 'stranica_admin' %}
+    {% endif %}
+
+
     <!-- NAVIGACIJA -->
 
     <header class="dashboard-header">
 
         <div class="dashboard-navbar">
 
-            <a href="{{ url_for('stranica_klijenta') }}" class="brand-logo">
-                <div class="logo-icon">10</div>
-                <span>Čista desetka</span>
-            </a>
+            
+            <span>Čista desetka</span>
+            
 
             <div class="nav-actions">
-                <a href="{{ url_for('stranica_klijenta') }}" class="back-button">
+
+                <a href="{{ url_for(ruta_pocetna) }}" class="back-button">
                     ← Nazad na početnu
                 </a>
 
                 <a href="{{ url_for('odjava') }}" class="logout-button">
                     Odjava
                 </a>
+
             </div>
 
         </div>
@@ -38,11 +56,9 @@
     </header>
 
 
-    <!-- GLAVNI SADRZAJ -->
+    <!-- GLAVNI SADRŽAJ -->
 
     <main class="profil-section">
-
-        <!-- NASLOV -->
 
         <div class="profil-heading">
 
@@ -68,10 +84,10 @@
             <aside class="profil-sidebar">
 
                 <div class="profil-avatar">
-                    {{ klijent.ime[0]|upper }}{{ klijent.prezime[0]|upper }}
+                    {{ korisnik.ime[0]|upper }}{{ korisnik.prezime[0]|upper }}
                 </div>
 
-                <h2>{{ klijent.ime }} {{ klijent.prezime }}</h2>
+                <h2>{{ korisnik.ime }} {{ korisnik.prezime }}</h2>
 
                 <p class="profil-status">Korisnički nalog</p>
 
@@ -80,10 +96,19 @@
                 <div class="sidebar-info">
 
                     <p class="sidebar-label">EMAIL ADRESA</p>
-                    <p class="sidebar-value">{{ klijent.email }}</p>
+                    <p class="sidebar-value">{{ korisnik.email }}</p>
 
                     <p class="sidebar-label">BROJ TELEFONA</p>
-                    <p class="sidebar-value">{{ klijent.telefon }}</p>
+                    <p class="sidebar-value">{{ korisnik.telefon }}</p>
+
+                    {% if session.get('uloga') == 'zaposleni' %}
+
+                        <p class="sidebar-label">STATUS ZAPOSLENJA</p>
+                        <p class="sidebar-value">
+                            {{ korisnik.status_zaposlenog }}
+                        </p>
+
+                    {% endif %}
 
                 </div>
 
@@ -117,16 +142,16 @@
                 </div>
 
 
-                {% if poruka %}
+                {% if poruka is defined and poruka %}
                     <div class="profil-poruka">
                         {{ poruka }}
                     </div>
                 {% endif %}
 
 
-                <form method="POST" action="{{ url_for('profil_klijent') }}">
+                <!-- IZMENA LIČNIH PODATAKA -->
 
-                    <!-- OSNOVNI PODACI -->
+                <form method="POST" action="{{ url_for(ruta_profil) }}">
 
                     <div class="form-section">
 
@@ -146,12 +171,11 @@
                                     type="text"
                                     id="ime"
                                     name="ime"
-                                    value="{{ klijent.ime }}"
+                                    value="{{ korisnik.ime }}"
                                     required
                                 >
 
                             </div>
-
 
                             <div class="forma-polje">
 
@@ -161,7 +185,7 @@
                                     type="text"
                                     id="prezime"
                                     name="prezime"
-                                    value="{{ klijent.prezime }}"
+                                    value="{{ korisnik.prezime }}"
                                     required
                                 >
 
@@ -192,12 +216,11 @@
                                     type="text"
                                     id="telefon"
                                     name="telefon"
-                                    value="{{ klijent.telefon }}"
+                                    value="{{ korisnik.telefon }}"
                                     required
                                 >
 
                             </div>
-
 
                             <div class="forma-polje">
 
@@ -207,7 +230,7 @@
                                     type="email"
                                     id="email"
                                     name="email"
-                                    value="{{ klijent.email }}"
+                                    value="{{ korisnik.email }}"
                                     required
                                 >
 
@@ -218,11 +241,44 @@
                     </div>
 
 
+                    <!-- STATUS ZAPOSLENOG -->
+
+                    {% if session.get('uloga') == 'zaposleni' %}
+
+                    <div class="form-section">
+
+                        <h3>Status zaposlenja</h3>
+
+                        <p class="form-description">
+                            Ažurirajte svoj trenutni status.
+                        </p>
+
+                        <div class="forma-polje">
+
+                            <label for="status_zaposlenog">
+                                Status
+                            </label>
+
+                            <input
+                                type="text"
+                                id="status_zaposlenog"
+                                name="status_zaposlenog"
+                                value="{{ korisnik.status_zaposlenog }}"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
                     <!-- DUGMAD -->
 
                     <div class="profil-dugmad">
 
-                        <a href="{{ url_for('stranica_klijenta') }}"
+                        <a href="{{ url_for(ruta_pocetna) }}"
                            class="cancel-button">
                             Otkaži
                         </a>
@@ -236,82 +292,127 @@
 
                 </form>
 
+
                 <!-- PROMENA LOZINKE -->
 
                 <div class="form-section password-section">
 
-                <h3>Promena lozinke</h3>
+                    <h3>Promena lozinke</h3>
 
                     <p class="form-description">
                         Ovde možete promeniti lozinku svog naloga.
                     </p>
 
-                    {% if poruka %}
-                    <div class="profil-poruka">
-                        {{ poruka }}
-                    </div>
-                    {% endif %}
+                    <form method="POST" action="{{ url_for(ruta_profil) }}">
 
-                    <form method="POST" action="{{ url_for('profil_klijent') }}">
-
-                        <input type="hidden" name="akcija" value="promena_lozinke">
+                        <input
+                            type="hidden"
+                            name="akcija"
+                            value="promena_lozinke"
+                        >
 
                         <div class="forma-polje">
-                            <label for="trenutna_lozinka">Trenutna lozinka</label>
+
+                            <label for="trenutna_lozinka">
+                                Trenutna lozinka
+                            </label>
+
                             <div class="password-container">
-                                <input type="password" id="trenutna_lozinka"
-                                        name="trenutna_lozinka" required>
-                                <button type="button" class="toggle-password"
-                                        onclick="prikaziLozinku('trenutna_lozinka', this)"
-                                        aria-label="Prikaži lozinku">
+
+                                <input
+                                    type="password"
+                                    id="trenutna_lozinka"
+                                    name="trenutna_lozinka"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="prikaziLozinku('trenutna_lozinka', this)"
+                                    aria-label="Prikaži lozinku"
+                                >
                                     <svg viewBox="0 0 24 24">
                                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
                                         <circle cx="12" cy="12" r="3"/>
                                     </svg>
                                 </button>
-                          </div>
+
+                            </div>
+
                         </div>
 
-        <div class="forma-polje">
-            <label for="nova_lozinka">Nova lozinka</label>
-            <div class="password-container">
-                <input type="password" id="nova_lozinka"
-                       name="nova_lozinka" required>
-                <button type="button" class="toggle-password"
-                    onclick="prikaziLozinku('nova_lozinka', this)"
-                    aria-label="Prikaži lozinku">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
 
-        <div class="forma-polje">
-            <label for="potvrda_lozinke">Potvrdite novu lozinku</label>
-            <div class="password-container">
-                <input type="password" id="potvrda_lozinke"
-                       name="potvrda_lozinke" required>
-                <button type="button" class="toggle-password"
-                    onclick="prikaziLozinku('potvrda_lozinke', this)"
-                    aria-label="Prikaži lozinku">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
+                        <div class="forma-polje">
 
-        <button type="submit" class="save-button">
-            Promeni lozinku
-            <span>→</span>
-        </button>
+                            <label for="nova_lozinka">Nova lozinka</label>
 
-    </form>
+                            <div class="password-container">
 
-</div>
+                                <input
+                                    type="password"
+                                    id="nova_lozinka"
+                                    name="nova_lozinka"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="prikaziLozinku('nova_lozinka', this)"
+                                    aria-label="Prikaži lozinku"
+                                >
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="forma-polje">
+
+                            <label for="potvrda_lozinke">
+                                Potvrdite novu lozinku
+                            </label>
+
+                            <div class="password-container">
+
+                                <input
+                                    type="password"
+                                    id="potvrda_lozinke"
+                                    name="potvrda_lozinke"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="prikaziLozinku('potvrda_lozinke', this)"
+                                    aria-label="Prikaži lozinku"
+                                >
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <button type="submit" class="save-button">
+                            Promeni lozinku
+                            <span>→</span>
+                        </button>
+
+                    </form>
+
+                </div>
 
             </section>
 
@@ -326,7 +427,7 @@
 
         <div class="footer-content">
 
-            <a href="{{ url_for('stranica_klijenta') }}"
+            <a href="{{ url_for(ruta_pocetna) }}"
                class="brand-logo footer-logo">
 
                 <div class="logo-icon">10</div>
@@ -342,19 +443,24 @@
 
     </footer>
 
+
+    <script>
+
+        function prikaziLozinku(id, dugme) {
+
+            const polje = document.getElementById(id);
+
+            if (polje.type === "password") {
+                polje.type = "text";
+                dugme.classList.add("aktivno");
+            } else {
+                polje.type = "password";
+                dugme.classList.remove("aktivno");
+            }
+
+        }
+
+    </script>
+
 </body>
-
-<script>
-function prikaziLozinku(id, dugme) {
-    const polje = document.getElementById(id);
-
-    if (polje.type === "password") {
-        polje.type = "text";
-        dugme.classList.add("aktivno");
-    } else {
-        polje.type = "password";
-        dugme.classList.remove("aktivno");
-    }
-}
-</script>
 </html>
