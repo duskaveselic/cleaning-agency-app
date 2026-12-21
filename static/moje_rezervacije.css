@@ -1,76 +1,28 @@
-.moje-rezervacije-container {
-    width: 90%;
-    max-width: 1100px;
-    margin: 50px auto;
-    padding: 35px;
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-}
+/* STATUSNI BLOKOVI */
 
-.moje-rezervacije-container h1 {
-    color: #255e66;
-    margin-bottom: 10px;
-    font-size: 28px;
-}
-
-.moje-rezervacije-container .subtitle {
-    color: #718184;
-    margin-bottom: 30px;
-}
-
-/* KARTICA REZERVACIJE */
-
-.rezervacija-kartica {
-    padding: 24px;
-    margin-bottom: 20px;
-    background-color: #f8faf9;
+.status-blok {
+    margin-top: 15px;
+    padding: 15px;
+    background-color: #f0f4f3;
     border: 1px solid #dce6e5;
-    border-radius: 10px;
-    transition: 0.2s;
+    border-radius: 7px;
 }
 
-.rezervacija-kartica:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.status-naslov {
+    color: #255e66 !important;
+    font-weight: bold;
+    margin-bottom: 12px !important;
 }
 
-.rezervacija-kartica h2 {
-    color: #255e66;
-    font-size: 20px;
-    margin-bottom: 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #dce6e5;
-}
-
-.rezervacija-kartica p {
-    color: #263b3e;
-    margin-bottom: 12px;
-    line-height: 1.5;
-}
-
-.rezervacija-kartica strong {
-    color: #255e66;
-}
-
-.rezervacija-kartica ul {
-    margin: 10px 0 18px 22px;
-    color: #263b3e;
-}
-
-.rezervacija-kartica li {
-    margin-bottom: 6px;
-}
-
-/* STATUS REZERVACIJE */
-
-.status-rezervacije {
+.status-red {
     display: flex;
     align-items: center;
     gap: 9px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid #dce6e5;
-    font-weight: bold;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background-color: white;
+    border-radius: 6px;
+    border: 1px solid #e1e9e7;
 }
 
 .status-tacka {
@@ -81,103 +33,50 @@
     flex-shrink: 0;
 }
 
-.status-prihvacena {
-    background-color: #28a745;
+.status-tekst {
+    font-size: 14px;
+    font-weight: bold;
 }
 
-.status-na-cekanju {
-    background-color: #e6b800;
+
+/* BOJE STATUSA */
+
+.status-plava {
+    background-color: #3ea8c9;
 }
 
-.status-u-toku {
-    background-color: #2196d2;
+.tekst-plavi {
+    color: #2785a3;
 }
 
-.status-zavrseno {
-    background-color: #263b3e;
+.status-zelena {
+    background-color: #3b9b69;
 }
 
-/* PORUKA KADA NEMA REZERVACIJA */
+.tekst-zeleni {
+    color: #34835a;
+}
 
-.nema-rezervacija {
+.status-zuta {
+    background-color: #e0a52b;
+}
+
+.tekst-zuti {
+    color: #a77719;
+}
+
+.status-crvena {
+    background-color: #c94b48;
+}
+
+.tekst-crveni {
+    color: #a94442;
+}
+
+.status-siva {
+    background-color: #89999a;
+}
+
+.tekst-sivi {
     color: #718184;
-    padding: 25px 0;
-}
-
-/* POVRATAK NA STRANICU KLIJENTA */
-
-.nazad-klijent {
-    display: inline-block;
-    margin-top: 15px;
-    color: #255e66;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.nazad-klijent:hover {
-    color: #3ea8c9;
-}
-
-/* PRILAGOĐAVANJE TELEFONU */
-
-@media (max-width: 600px) {
-    .moje-rezervacije-container {
-        width: 94%;
-        padding: 22px;
-        margin: 25px auto;
-    }
-
-    .moje-rezervacije-container h1 {
-        font-size: 23px;
-    }
-
-    .rezervacija-kartica {
-        padding: 17px;
-    }
-
-    .rezervacija-kartica h2 {
-        font-size: 18px;
-    }
-}
-
-/* STATUS ZAHTEVA ZA IZMENU REZERVACIJE */
-
-.status-zahteva-izmena {
-    margin-top: 18px;
-    padding: 14px;
-    border-top: 1px solid #dce6e5;
-}
-
-.status-zahteva-izmena p {
-    margin-bottom: 8px;
-}
-
-/* Zahtev na čekanju */
-
-.zahtev-na-cekanju {
-    color: #b8860b;
-    background-color: #fff3cd;
-    padding: 10px 14px;
-    border-radius: 7px;
-    font-weight: bold;
-}
-
-/* Zahtev odobren */
-
-.zahtev-odobren {
-    color: #218838;
-    background-color: #d4edda;
-    padding: 10px 14px;
-    border-radius: 7px;
-    font-weight: bold;
-}
-
-/* Zahtev odbijen */
-
-.zahtev-odbijen {
-    color: #c82333;
-    background-color: #f8d7da;
-    padding: 10px 14px;
-    border-radius: 7px;
-    font-weight: bold;
 }

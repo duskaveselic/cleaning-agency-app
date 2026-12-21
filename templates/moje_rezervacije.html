@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sr">
 <head>
@@ -59,24 +60,49 @@
                         {% endfor %}
                     </ul>
 
-                    <div class="status-rezervacije">
+                    <!-- STATUS REZERVACIJE -->
 
-                        {% if podatak.rezervacija.status_rezervacije == "Prihvaćena" %}
-                            <span class="status-tacka status-prihvacena"></span>
+                    <div class="status-blok">
 
-                        {% elif podatak.rezervacija.status_rezervacije == "Na čekanju" %}
-                            <span class="status-tacka status-na-cekanju"></span>
+                        <p class="status-naslov">Status rezervacije</p>
 
-                        {% elif podatak.rezervacija.status_rezervacije == "U toku" %}
-                            <span class="status-tacka status-u-toku"></span>
+                        <div class="status-red">
 
-                        {% elif podatak.rezervacija.status_rezervacije == "Završeno" %}
-                            <span class="status-tacka status-zavrseno"></span>
-                        {% endif %}
+                            {% if podatak.rezervacija.status_rezervacije == "Na čekanju" %}
 
-                        <span>
-                            Status: {{ podatak.rezervacija.status_rezervacije }}
-                        </span>
+                                <span class="status-tacka status-zuta"></span>
+                                <span class="status-tekst tekst-zuti">Na čekanju</span>
+
+                            {% elif podatak.rezervacija.status_rezervacije == "Prihvaćena" %}
+
+                                <span class="status-tacka status-zelena"></span>
+                                <span class="status-tekst tekst-zeleni">Prihvaćena</span>
+
+                            {% elif podatak.rezervacija.status_rezervacije == "U toku" %}
+
+                                <span class="status-tacka status-plava"></span>
+                                <span class="status-tekst tekst-plavi">U toku</span>
+
+                            {% elif podatak.rezervacija.status_rezervacije == "Završeno" %}
+
+                                <span class="status-tacka status-zelena"></span>
+                                <span class="status-tekst tekst-zeleni">Završeno</span>
+
+                            {% elif podatak.rezervacija.status_rezervacije == "Otkazana" %}
+
+                                <span class="status-tacka status-crvena"></span>
+                                <span class="status-tekst tekst-crveni">Otkazana</span>
+
+                            {% else %}
+
+                                <span class="status-tacka status-siva"></span>
+                                <span class="status-tekst tekst-sivi">
+                                    {{ podatak.rezervacija.status_rezervacije }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
 
                     </div>
 
@@ -84,31 +110,47 @@
 
                     {% if podatak.zahtevi_izmena %}
 
-                        <div class="status-zahteva-izmena">
+                        <div class="status-blok">
 
-                            <p><strong>Status zahteva za izmenu:</strong></p>
+                            <p class="status-naslov">
+                                Status zahteva za izmenu rezervacije
+                            </p>
 
                             {% for zahtev in podatak.zahtevi_izmena %}
 
-                                {% if zahtev.status_zahteva == "Na čekanju" %}
+                                <div class="status-red">
 
-                                    <p class="zahtev-na-cekanju">
-                                        Na čekanju – čeka se odoobrenje administratora.
-                                    </p>
+                                    {% if zahtev.status_zahteva == "Na čekanju" %}
 
-                                {% elif zahtev.status_zahteva == "Odobren" %}
+                                        <span class="status-tacka status-zuta"></span>
+                                        <span class="status-tekst tekst-zuti">
+                                            Na čekanju
+                                        </span>
 
-                                    <p class="zahtev-odobren">
-                                        Zahtev za izmenu je odobren.
-                                    </p>
+                                    {% elif zahtev.status_zahteva == "Odobren" %}
 
-                                {% elif zahtev.status_zahteva == "Odbijen" %}
+                                        <span class="status-tacka status-zelena"></span>
+                                        <span class="status-tekst tekst-zeleni">
+                                            Prihvaćeno
+                                        </span>
 
-                                    <p class="zahtev-odbijen">
-                                        Zahtev za izmenu je odbijen.
-                                    </p>
+                                    {% elif zahtev.status_zahteva == "Odbijen" %}
 
-                                {% endif %}
+                                        <span class="status-tacka status-crvena"></span>
+                                        <span class="status-tekst tekst-crveni">
+                                            Odbijeno
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-tacka status-siva"></span>
+                                        <span class="status-tekst tekst-sivi">
+                                            {{ zahtev.status_zahteva }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
 
                             {% endfor %}
 
@@ -116,7 +158,10 @@
 
                     {% endif %}
 
-                    {% if podatak.rezervacija.status_rezervacije != "Otkazana" %}
+                    <!-- DUGMAD ZA UPRAVLJANJE REZERVACIJOM -->
+
+                    {% if podatak.rezervacija.status_rezervacije != "Otkazana"
+                          and podatak.rezervacija.status_rezervacije != "Završeno" %}
 
                         <form method="POST"
                               action="{{ url_for('otkazi_rezervaciju', sifra_rezervacije=podatak.rezervacija.sifra_rezervacije) }}">
@@ -129,7 +174,7 @@
                         </form>
 
                         {% if podatak.rezervacija.izmenjena %}
-                        <p>Rezervacija je izmenjena.</p>
+                            <p>Rezervacija je izmenjena.</p>
                         {% endif %}
 
                         <a href="{{ url_for('izmeni_rezervaciju',
@@ -137,14 +182,13 @@
                             Izmeni rezervaciju
                         </a>
 
-                    {% else %}
+                    {% elif podatak.rezervacija.status_rezervacije == "Otkazana" %}
 
                         <p>Ova rezervacija je otkazana.</p>
 
                     {% endif %}
 
                 </div>
-
 
             {% endfor %}
 
