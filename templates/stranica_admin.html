@@ -44,6 +44,23 @@
 
         <div class="dashboard-cards">
 
+            <!-- MOJ PROFIL -->
+
+            <article class="dashboard-card">
+                <div class="card-icon">♙</div>
+
+                <h3>Moj profil</h3>
+
+                <p>
+                    Pregledajte i izmenite svoje lične
+                    i kontakt podatke.
+                </p>
+
+                <a href="{{ url_for('profil_admin') }}" class="card-link">
+                    Otvorite profil →
+                </a>
+            </article>
+
             <!-- USLUGE -->
 
             <article class="dashboard-card">
@@ -100,23 +117,6 @@
             </article>
 
 
-            <!-- PROSTORI -->
-
-            <article class="dashboard-card">
-                <div class="card-icon">⌂</div>
-
-                <h3>Prostori</h3>
-
-                <p>
-                    Pregledajte podatke o prostorima klijenata,
-                    njihovim adresama i površinama.
-                </p>
-
-                <a href="#" class="card-link">
-                    Pregledajte prostore →
-                </a>
-            </article>
-
 
             <!-- IZVRŠENJE POSLOVA -->
 
@@ -130,7 +130,7 @@
                     i izveštaje o izvršenju.
                 </p>
 
-                <a href="#" class="card-link">
+                <a href="{{ url_for('admin_izvrsenje_poslova') }}" class="card-link">
                     Pregledajte poslove →
                 </a>
             </article>
@@ -148,28 +148,11 @@
                     zaduženja na poslovima.
                 </p>
 
-                <a href="#" class="card-link">
+                <a href="{{ url_for('admin_raspored') }}" class="card-link">
                     Pregledajte raspored →
                 </a>
             </article>
 
-
-            <!-- MOJ PROFIL -->
-
-            <article class="dashboard-card">
-                <div class="card-icon">♙</div>
-
-                <h3>Moj profil</h3>
-
-                <p>
-                    Pregledajte i izmenite svoje lične
-                    i kontakt podatke.
-                </p>
-
-                <a href="{{ url_for('profil_admin') }}" class="card-link">
-                    Otvorite profil →
-                </a>
-            </article>
 
         </div>
 

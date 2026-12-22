@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sr">
 
@@ -68,25 +67,42 @@
 
             <div class="section-heading">
                 <div>
-                    <h2>Dodavanje zaposlenog</h2>
-                    <p>Unesite podatke zaposlenog i kreirajte njegov korisnički nalog.</p>
+                    <h2>
+    {% if zaposleni_za_izmenu %}
+        Izmena zaposlenog
+    {% else %}
+        Dodavanje zaposlenog
+    {% endif %}
+</h2>
+
+<p>
+    {% if zaposleni_za_izmenu %}
+        Izmenite podatke izabranog zaposlenog.
+    {% else %}
+        Unesite podatke zaposlenog i kreirajte njegov korisnički nalog.
+    {% endif %}
+</p>
                 </div>
             </div>
 
-            <form action="{{ url_for('dodaj_zaposlenog') }}" method="POST"
-                  class="employee-form">
+            <form
+    action="{% if zaposleni_za_izmenu %}{{ url_for('sacuvaj_izmenu_zaposlenog', sifra_zaposlenog=zaposleni_za_izmenu.sifra_zaposlenog) }}{% else %}{{ url_for('dodaj_zaposlenog') }}{% endif %}"
+    method="POST"
+    class="employee-form"
+>
 
                 <div class="form-grid">
 
                     <div class="form-group">
                         <label for="ime">Ime *</label>
                         <input
-                            type="text"
-                            id="ime"
-                            name="ime"
-                            placeholder="Unesite ime"
-                            required
-                        >
+                        type="text"
+                        id="ime"
+                        name="ime"
+                        placeholder="Unesite ime"
+                        value="{{ zaposleni_za_izmenu.ime if zaposleni_za_izmenu else '' }}"
+                        required
+>
                     </div>
 
                     <div class="form-group">
@@ -96,6 +112,7 @@
                             id="prezime"
                             name="prezime"
                             placeholder="Unesite prezime"
+                            value="{{ zaposleni_za_izmenu.prezime if zaposleni_za_izmenu else '' }}"
                             required
                         >
                     </div>
@@ -107,6 +124,7 @@
                             id="telefon"
                             name="telefon"
                             placeholder="Unesite broj telefona"
+                            value="{{ zaposleni_za_izmenu.telefon if zaposleni_za_izmenu else '' }}"
                             required
                         >
                     </div>
@@ -114,11 +132,14 @@
                     <div class="form-group">
                         <label for="email">Mejl adresa *</label>
                         <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Unesite mejl adresu"
-                            required
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Unesite mejl adresu"
+                        autocomplete="off"
+                        value="{{ zaposleni_za_izmenu.email if zaposleni_za_izmenu else '' }}"
+                        required
+                        
                         >
                     </div>
 
@@ -129,22 +150,32 @@
                             name="status_zaposlenog"
                             required
                         >
-                            <option value="Aktivan">Aktivan</option>
-                            <option value="Neaktivan">Neaktivan</option>
+                            <option value="Aktivan"
+    {% if zaposleni_za_izmenu and zaposleni_za_izmenu.status_zaposlenog == "Aktivan" %}selected{% endif %}>
+    Aktivan
+</option>
+
+<option value="Neaktivan"
+    {% if zaposleni_za_izmenu and zaposleni_za_izmenu.status_zaposlenog == "Neaktivan" %}selected{% endif %}>
+    Neaktivan
+</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
-                        <label for="lozinka">Početna lozinka *</label>
-                        <input
-                            type="password"
-                            id="lozinka"
-                            name="lozinka"
-                            placeholder="Unesite početnu lozinku"
-                            minlength="8"
-                            required
-                        >
-                    </div>
+                    {% if not zaposleni_za_izmenu %}
+<div class="form-group">
+    <label for="lozinka">Početna lozinka *</label>
+    <input
+        type="password"
+        id="lozinka"
+        name="lozinka"
+        placeholder="Unesite početnu lozinku"
+        minlength="8"
+        autocomplete="new-password"
+        required
+    >
+</div>
+{% endif %}
 
                 </div>
 
@@ -154,8 +185,12 @@
                 </p>
 
                 <button type="submit" class="add-button">
-                    Dodaj zaposlenog
-                </button>
+    {% if zaposleni_za_izmenu %}
+        Sačuvaj izmene
+    {% else %}
+        Dodaj zaposlenog
+    {% endif %}
+</button>
 
             </form>
 
@@ -220,11 +255,11 @@
 
                                     <td>
                                         <a
-                                            href="#"
-                                            class="edit-button"
-                                        >
-                                            Izmeni
-                                        </a>
+    href="{{ url_for('admin_zaposleni', izmeni=zaposleni_osoba.sifra_zaposlenog) }}"
+    class="edit-button"
+>
+    Izmeni
+</a>
                                     </td>
 
                                 </tr>

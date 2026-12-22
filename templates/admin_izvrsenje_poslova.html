@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_izvrsenje_poslova.css') }}">
+
+    <title>Izvršenje poslova | Čista Desetka</title>
+</head>
+
+<body>
+
+    <div class="stranica-container">
+
+        <!-- ZAGLAVLJE -->
+        <header class="stranica-zaglavlje">
+
+            <div>
+                <p class="naslov-mali">ČISTA DESETKA · ADMINISTRACIJA</p>
+                <h1>Izvršenje poslova</h1>
+                <p class="podnaslov">
+                    Praćenje statusa i realizacije dodeljenih poslova.
+                </p>
+            </div>
+
+            <a href="{{ url_for('stranica_admin') }}" class="nazad-dugme">
+                ← Nazad na početnu
+            </a>
+
+        </header>
+
+
+        <!-- STATISTIKA -->
+        <section class="statistika">
+
+            <div class="statistika-kartica">
+                <span>Ukupno poslova</span>
+                <strong>{{ poslovi|length }}</strong>
+            </div>
+
+            <div class="statistika-kartica">
+                <span>Dodeljeni / predstojeći</span>
+                <strong>
+                    {{ poslovi|selectattr("posao.status_izvrsenja", "equalto", "Dodeljen posao")|list|length }}
+                </strong>
+            </div>
+
+            <div class="statistika-kartica">
+                <span>U toku</span>
+                <strong>
+                    {{ poslovi|selectattr("posao.status_izvrsenja", "equalto", "U toku")|list|length }}
+                </strong>
+            </div>
+
+            <div class="statistika-kartica">
+                <span>Završeno</span>
+                <strong>
+                    {{ poslovi|selectattr("posao.status_izvrsenja", "equalto", "Završen")|list|length }}
+                </strong>
+            </div>
+
+        </section>
+
+
+        <!-- TABELA POSLOVA -->
+        <main class="poslovi-kartica">
+
+            <div class="tabela-zaglavlje">
+                <div>
+                    <h2>Pregled poslova</h2>
+                    <p>Detalji o rasporedu i izvršenju usluga.</p>
+                </div>
+            </div>
+
+
+            {% if poslovi %}
+
+            <div class="tabela-scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Posao</th>
+                            <th>Termin</th>
+                            <th>Prostor</th>
+                            <th>Usluge</th>
+                            <th>Zaposleni</th>
+                            <th>Datum dodele</th>
+                            <th>Status</th>
+                            <th>Datum početka</th>
+                            <th>Datum završetka</th>
+                            <th>Izveštaj</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for stavka in poslovi %}
+
+                        <tr>
+
+                            <td>
+                                <strong>#{{ stavka.posao.sifra_posla }}</strong>
+                                <span class="sekundarni-tekst">
+                                    Rez. #{{ stavka.rezervacija.sifra_rezervacije }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ stavka.rezervacija.datum_usluge.strftime('%d.%m.%Y.') }}
+                                </strong>
+                                <span class="sekundarni-tekst">
+                                    {{ stavka.rezervacija.vreme_usluge }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if stavka.prostor %}
+                                    <strong>{{ stavka.prostor.adresa_prostora }}</strong>
+                                    <span class="sekundarni-tekst">
+                                        {{ stavka.prostor.tip_prostora }}
+                                        {% if stavka.prostor.povrsina %}
+                                            · {{ stavka.prostor.povrsina }} m²
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    Nije dostupno
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% for usluga in stavka.usluge %}
+                                    <span class="usluga-stavka">{{ usluga }}</span>
+                                {% else %}
+                                    -
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {% for zaposleni in stavka.zaposleni %}
+                                    <span class="zaposleni-stavka">{{ zaposleni }}</span>
+                                {% else %}
+                                    <span class="sekundarni-tekst">
+                                        Nije dodeljen
+                                    </span>
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {% if stavka.posao.datum_dodele %}
+                                    {{ stavka.posao.datum_dodele.strftime('%d.%m.%Y.') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ stavka.posao.status_izvrsenja|lower|replace(' ', '-') }}">
+                                    {{ stavka.posao.status_izvrsenja }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if stavka.posao.datum_pocetka %}
+                                    {{ stavka.posao.datum_pocetka.strftime('%d.%m.%Y.') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if stavka.posao.datum_zavrsetka %}
+                                    {{ stavka.posao.datum_zavrsetka.strftime('%d.%m.%Y.') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if stavka.posao.izvestaj_o_poslu %}
+                                    <span class="izvestaj">
+                                        {{ stavka.posao.izvestaj_o_poslu }}
+                                    </span>
+                                {% else %}
+                                    <span class="sekundarni-tekst">
+                                        Još nije unet
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="prazno-stanje">
+                <span>📋</span>
+                <h3>Nema evidentiranih poslova</h3>
+                <p>Poslovi će se pojaviti ovde nakon njihovog kreiranja i dodele.</p>
+            </div>
+
+            {% endif %}
+
+        </main>
+
+    </div>
+
+</body>
+</html>

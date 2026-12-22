@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_raspored.css') }}">
+
+    <title>Raspored rezervacija | Čista Desetka</title>
+</head>
+
+<body>
+
+    <div class="raspored-container">
+
+        <!-- ZAGLAVLJE -->
+        <header class="raspored-header">
+
+            <div>
+                <p class="naslov-mali">ČISTA DESETKA · ADMINISTRACIJA</p>
+
+                <h1>Raspored rezervacija</h1>
+
+                <p class="podnaslov">
+                    Pregled svih rezervacija i zaposlenih zaduženih za njih.
+                </p>
+            </div>
+
+            <a href="{{ url_for('stranica_admin') }}" class="nazad-dugme">
+                ← Nazad na početnu
+            </a>
+
+        </header>
+
+
+        <!-- GLAVNI SADRŽAJ -->
+        <main class="raspored-glavni">
+
+            <!-- MESEČNI KALENDAR -->
+            <section class="kalendar-kartica">
+
+                <div class="kalendar-navigacija">
+
+                    <button type="button" id="prethodni-mesec"
+                            aria-label="Prethodni mesec">
+                        ‹
+                    </button>
+
+                    <div class="mesec-naslov">
+                        <h2 id="naziv-meseca"></h2>
+                        <p id="godina"></p>
+                    </div>
+
+                    <button type="button" id="sledeci-mesec"
+                            aria-label="Sledeći mesec">
+                        ›
+                    </button>
+
+                </div>
+
+
+                <div class="kalendar-alati">
+                    <button type="button" id="danas-dugme">
+                        Danas
+                    </button>
+                </div>
+
+
+                <!-- DANI U NEDELJI -->
+                <div class="kalendar-mreza">
+
+                    <div class="dan-nedelje">PON</div>
+                    <div class="dan-nedelje">UTO</div>
+                    <div class="dan-nedelje">SRE</div>
+                    <div class="dan-nedelje">ČET</div>
+                    <div class="dan-nedelje">PET</div>
+                    <div class="dan-nedelje">SUB</div>
+                    <div class="dan-nedelje">NED</div>
+
+                    <div id="dani-kalendara" class="dani-kalendara"></div>
+
+                </div>
+
+
+                <!-- LEGENDA -->
+                <div class="legenda">
+
+                    <div class="legenda-stavka">
+                        <span class="boja predstoji"></span>
+                        <span>Predstoji</span>
+                    </div>
+
+                    <div class="legenda-stavka">
+                        <span class="boja u-toku"></span>
+                        <span>U toku</span>
+                    </div>
+
+                    <div class="legenda-stavka">
+                        <span class="boja zavrseno"></span>
+                        <span>Završeno</span>
+                    </div>
+
+                    <div class="legenda-stavka">
+                        <span class="boja otkazano"></span>
+                        <span>Otkazano</span>
+                    </div>
+
+                    <div class="legenda-stavka">
+                        <span class="boja nedodeljen"></span>
+                        <span>Nije dodeljen</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- DNEVNI PREGLED -->
+            <aside class="termini-kartica">
+
+                <div class="termini-zaglavlje">
+
+                    <p class="naslov-mali">DNEVNI PREGLED</p>
+
+                    <h2 id="izabrani-datum">
+                        Izaberite dan
+                    </h2>
+
+                    <p id="broj-termina">
+                        Pregled rezervacija za izabrani dan
+                    </p>
+
+                </div>
+
+
+                <div id="lista-termina" class="lista-termina">
+
+                    <div class="prazan-pregled">
+
+                        <span>📅</span>
+
+                        <p>
+                            Izaberite datum u kalendaru
+                            da biste videli rezervacije.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </main>
+
+    </div>
+
+
+    <!-- PODACI IZ FLASK-A -->
+    <script id="podaci-termina" type="application/json">
+        {{ termini | tojson }}
+    </script>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='admin_raspored.js') }}"></script>
+
+</body>
+</html>

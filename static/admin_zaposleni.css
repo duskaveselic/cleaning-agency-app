@@ -314,21 +314,38 @@ body {
     white-space: nowrap;
 }
 
+/* DUGME ZA IZMENU ZAPOSLENOG */
+
 .edit-button {
-    display: inline-block;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     text-decoration: none;
+
     color: #255e66;
-    background-color: #edf6f4;
-    padding: 8px 13px;
-    border-radius: 7px;
+    background-color: #e8f4f5;
+    border: 1px solid #c9e3e5;
+
+    padding: 9px 17px;
+    border-radius: 8px;
+
     font-size: 12px;
     font-weight: bold;
-    transition: 0.2s;
+
+    transition: all 0.2s ease;
     white-space: nowrap;
 }
 
 .edit-button:hover {
-    background-color: #dcefeb;
+    background-color: #255e66;
+    color: #ffffff;
+    border-color: #255e66;
+    box-shadow: 0 3px 8px rgba(37, 94, 102, 0.15);
+    transform: translateY(-1px);
+}
+
+.edit-button:active {
+    transform: translateY(0);
 }
 
 

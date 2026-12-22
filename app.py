@@ -206,12 +206,304 @@ def stranica_zaposleni():
 
     return render_template("stranica_zaposleni.html")
 
+
+# RASPORED ZAPOSLENOG
+
+@app.route("/zaposleni/moj-raspored")
+def moj_raspored():
+    if session.get("uloga") != "zaposleni":
+        return redirect(url_for("login"))
+
+    sifra_zaposlenog = session.get("sifra_zaposlenog")
+
+    poslovi = db.session.scalars(
+        db.select(IzvrsenjePosla)
+        .join(
+            RasporedZaposlenih,
+            IzvrsenjePosla.sifra_posla == RasporedZaposlenih.sifra_posla
+        )
+        .join(
+            Rezervacije,
+            IzvrsenjePosla.sifra_rezervacije == Rezervacije.sifra_rezervacije
+        )
+        .where(
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog
+        )
+        .order_by(
+            Rezervacije.datum_usluge.asc(),
+            Rezervacije.vreme_usluge.asc()
+        )
+    ).all()
+
+    termini = []
+
+    for posao in poslovi:
+
+        rezervacija = db.session.get(
+            Rezervacije,
+            posao.sifra_rezervacije
+        )
+
+        if not rezervacija:
+            continue
+
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije
+                == rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        usluge = []
+
+        for stavka in stavke:
+            usluga = db.session.get(
+                Usluge,
+                stavka.sifra_usluge
+            )
+
+            if usluga:
+                usluge.append(usluga.naziv_usluge)
+
+        termini.append({
+            "datum": rezervacija.datum_usluge.strftime("%Y-%m-%d"),
+            "vreme": str(rezervacija.vreme_usluge),
+            "statusPosla": str(posao.status_izvrsenja),
+            "statusRezervacije": str(rezervacija.status_rezervacije),
+            "adresa": (
+                prostor.adresa_prostora if prostor
+                else "Adresa nije dostupna"
+            ),
+            "tipProstora": (
+                prostor.tip_prostora if prostor
+                else ""
+            ),
+            "povrsina": (
+                str(prostor.povrsina) if prostor
+                else ""
+            ),
+            "usluge": usluge
+        })
+
+    return render_template(
+        "moj_raspored.html",
+        termini=termini
+    )
+
+
 @app.route("/admin")
 def stranica_admin():
     if session.get("uloga") != "administrator":
         return redirect(url_for("login"))
 
     return render_template("stranica_admin.html")
+
+
+# RASPORED ADMINISTRATORA
+
+@app.route("/admin/raspored")
+def admin_raspored():
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    # UZIMAMO SVE REZERVACIJE
+    rezervacije = db.session.scalars(
+        db.select(Rezervacije).order_by(
+            Rezervacije.datum_usluge.asc(),
+            Rezervacije.vreme_usluge.asc()
+        )
+    ).all()
+
+    termini = []
+
+    for rezervacija in rezervacije:
+
+        # PRONALAZIMO POSAO ZA REZERVACIJU
+        posao = db.session.scalars(
+            db.select(IzvrsenjePosla).where(
+                IzvrsenjePosla.sifra_rezervacije
+                == rezervacija.sifra_rezervacije
+            )
+        ).first()
+
+        zaposleni_lista = []
+        status_posla = "Nije dodeljen"
+
+        if posao:
+
+            status_posla = str(posao.status_izvrsenja)
+
+            # PRONALAZIMO SVE ZAPOSLENE DODELJENE TOM POSLU
+            rasporedi = db.session.scalars(
+                db.select(RasporedZaposlenih).where(
+                    RasporedZaposlenih.sifra_posla
+                    == posao.sifra_posla
+                )
+            ).all()
+
+            for raspored in rasporedi:
+
+                zaposleni = db.session.get(
+                    Zaposleni,
+                    raspored.sifra_zaposlenog
+                )
+
+                if zaposleni:
+                    zaposleni_lista.append(
+                        zaposleni.ime + " " + zaposleni.prezime
+                    )
+
+        # PRONALAZIMO PROSTOR
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        # PRONALAZIMO USLUGE
+        stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije
+                == rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        usluge = []
+
+        for stavka in stavke:
+
+            usluga = db.session.get(
+                Usluge,
+                stavka.sifra_usluge
+            )
+
+            if usluga:
+                usluge.append(usluga.naziv_usluge)
+
+        termini.append({
+            "datum": rezervacija.datum_usluge.strftime("%Y-%m-%d"),
+            "vreme": str(rezervacija.vreme_usluge),
+            "statusPosla": status_posla,
+            "statusRezervacije": str(rezervacija.status_rezervacije),
+            "zaposleni": zaposleni_lista,
+            "adresa": (
+                prostor.adresa_prostora if prostor
+                else "Adresa nije dostupna"
+            ),
+            "tipProstora": (
+                prostor.tip_prostora if prostor
+                else ""
+            ),
+            "povrsina": (
+                str(prostor.povrsina) if prostor
+                else ""
+            ),
+            "usluge": usluge
+        })
+
+    return render_template(
+        "admin_raspored.html",
+        termini=termini
+    )
+
+
+# IZVRSENJE POSLOVA ADMINISTRATORA
+
+@app.route("/admin/izvrsenje-poslova")
+def admin_izvrsenje_poslova():
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    poslovi = db.session.scalars(
+        db.select(IzvrsenjePosla).join(
+            Rezervacije,
+            IzvrsenjePosla.sifra_rezervacije
+            == Rezervacije.sifra_rezervacije
+        ).order_by(
+            Rezervacije.datum_usluge.asc(),
+            Rezervacije.vreme_usluge.asc()
+        )
+    ).all()
+
+    podaci_poslova = []
+
+    for posao in poslovi:
+
+        # REZERVACIJA POVEZANA SA POSLOM
+        rezervacija = db.session.get(
+            Rezervacije,
+            posao.sifra_rezervacije
+        )
+
+        if not rezervacija:
+            continue
+
+        # PROSTOR U KOME SE OBAVLJA USLUGA
+        prostor = db.session.get(
+            Prostor,
+            rezervacija.sifra_prostora
+        )
+
+        # ZAPOSLENI DODELJENI POSLU
+        rasporedi = db.session.scalars(
+            db.select(RasporedZaposlenih).where(
+                RasporedZaposlenih.sifra_posla
+                == posao.sifra_posla
+            )
+        ).all()
+
+        zaposleni_lista = []
+
+        for raspored in rasporedi:
+
+            zaposleni = db.session.get(
+                Zaposleni,
+                raspored.sifra_zaposlenog
+            )
+
+            if zaposleni:
+                zaposleni_lista.append(
+                    zaposleni.ime + " " + zaposleni.prezime
+                )
+
+        # USLUGE IZ REZERVACIJE
+        stavke = db.session.scalars(
+            db.select(StavkeRezervacije).where(
+                StavkeRezervacije.sifra_rezervacije
+                == rezervacija.sifra_rezervacije
+            )
+        ).all()
+
+        usluge = []
+
+        for stavka in stavke:
+
+            usluga = db.session.get(
+                Usluge,
+                stavka.sifra_usluge
+            )
+
+            if usluga:
+                usluge.append(usluga.naziv_usluge)
+
+        podaci_poslova.append({
+            "posao": posao,
+            "rezervacija": rezervacija,
+            "prostor": prostor,
+            "zaposleni": zaposleni_lista,
+            "usluge": usluge
+        })
+
+    return render_template(
+        "admin_izvrsenje_poslova.html",
+        poslovi=podaci_poslova
+    )
 
 
 # MOJI POSLOVI ZAPOSLENOG
@@ -1255,18 +1547,50 @@ def admin_zaposleni():
     if session.get("uloga") != "administrator":
         return redirect(url_for("login"))
 
-    zaposleni_lista = Zaposleni.query.order_by(
-        Zaposleni.prezime,
-        Zaposleni.ime
-    ).all()
+    zaposleni_lista = (
+        Zaposleni.query
+        .join(
+            KorisnickiNalog,
+            Zaposleni.sifra_zaposlenog
+            == KorisnickiNalog.sifra_zaposlenog
+        )
+        .filter(
+            KorisnickiNalog.uloga == "zaposleni"
+        )
+        .order_by(
+            Zaposleni.prezime,
+            Zaposleni.ime
+        )
+        .all()
+    )
+
+    # Proveravamo da li je izabran zaposleni za izmenu
+    sifra_za_izmenu = request.args.get("izmeni", type=int)
+
+    zaposleni_za_izmenu = None
+
+    if sifra_za_izmenu:
+        zaposleni_za_izmenu = (
+            Zaposleni.query
+            .join(
+                KorisnickiNalog,
+                Zaposleni.sifra_zaposlenog
+                == KorisnickiNalog.sifra_zaposlenog
+            )
+            .filter(
+                Zaposleni.sifra_zaposlenog == sifra_za_izmenu,
+                KorisnickiNalog.uloga == "zaposleni"
+            )
+            .first()
+        )
 
     return render_template(
         "admin_zaposleni.html",
         zaposleni=zaposleni_lista,
+        zaposleni_za_izmenu=zaposleni_za_izmenu,
         greska="",
         uspeh=""
     )
-
 
 # DODAVANJE ZAPOSLENOG I KREIRANJE NALOGA
 
@@ -1380,6 +1704,114 @@ def dodaj_zaposlenog():
         greska="",
         uspeh="Zaposleni je uspešno dodat i korisnički nalog je kreiran."
     )
+
+# ČUVANJE IZMENA PODATAKA ZAPOSLENOG
+
+@app.route("/admin/zaposleni/izmeni/<int:sifra_zaposlenog>", methods=["POST"])
+def sacuvaj_izmenu_zaposlenog(sifra_zaposlenog):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    # Pronalazimo zaposlenog
+    zaposleni_osoba = (
+        Zaposleni.query
+        .join(
+            KorisnickiNalog,
+            Zaposleni.sifra_zaposlenog
+            == KorisnickiNalog.sifra_zaposlenog
+        )
+        .filter(
+            Zaposleni.sifra_zaposlenog == sifra_zaposlenog,
+            KorisnickiNalog.uloga == "zaposleni"
+        )
+        .first()
+    )
+
+    if not zaposleni_osoba:
+        return redirect(url_for("admin_zaposleni"))
+
+    # Preuzimanje podataka iz forme
+    ime = request.form.get("ime", "").strip()
+    prezime = request.form.get("prezime", "").strip()
+    telefon = request.form.get("telefon", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    status_zaposlenog = request.form.get("status_zaposlenog", "").strip()
+
+    greska = ""
+
+    # Provera obaveznih polja
+    if not ime or not prezime or not telefon or not email:
+        greska = "Sva polja moraju biti popunjena."
+
+    elif "@" not in email:
+        greska = "Unesite ispravnu mejl adresu."
+
+    elif status_zaposlenog not in ["Aktivan", "Neaktivan"]:
+        greska = "Izaberite ispravan status zaposlenog."
+
+    # Provera da li mejl već koristi neki drugi nalog
+    if not greska:
+
+        postojeci_nalog = KorisnickiNalog.query.filter(
+            KorisnickiNalog.korisnicko_ime == email,
+            KorisnickiNalog.sifra_zaposlenog != sifra_zaposlenog
+        ).first()
+
+        postojeci_klijent = Klijenti.query.filter_by(
+            email=email
+        ).first()
+
+        postojeci_zaposleni = Zaposleni.query.filter(
+            Zaposleni.email == email,
+            Zaposleni.sifra_zaposlenog != sifra_zaposlenog
+        ).first()
+
+        if postojeci_nalog or postojeci_klijent or postojeci_zaposleni:
+            greska = "Nalog sa ovom mejl adresom već postoji."
+
+    # Ako postoji greška, ponovo prikazujemo formu
+    if greska:
+
+        zaposleni_lista = (
+            Zaposleni.query
+            .join(
+                KorisnickiNalog,
+                Zaposleni.sifra_zaposlenog
+                == KorisnickiNalog.sifra_zaposlenog
+            )
+            .filter(KorisnickiNalog.uloga == "zaposleni")
+            .order_by(Zaposleni.prezime, Zaposleni.ime)
+            .all()
+        )
+
+        return render_template(
+            "admin_zaposleni.html",
+            zaposleni=zaposleni_lista,
+            zaposleni_za_izmenu=zaposleni_osoba,
+            greska=greska,
+            uspeh=""
+        )
+
+    # Izmena podataka zaposlenog
+    zaposleni_osoba.ime = ime
+    zaposleni_osoba.prezime = prezime
+    zaposleni_osoba.telefon = telefon
+    zaposleni_osoba.email = email
+    zaposleni_osoba.status_zaposlenog = status_zaposlenog
+
+    # Ažuriranje korisničkog imena za prijavu
+    nalog = KorisnickiNalog.query.filter_by(
+        sifra_zaposlenog=sifra_zaposlenog,
+        uloga="zaposleni"
+    ).first()
+
+    if nalog:
+        nalog.korisnicko_ime = email
+
+    db.session.commit()
+
+    return redirect(url_for("admin_zaposleni"))
 
 # KREIRANJE REZERVACIJE
 
