@@ -10,7 +10,14 @@
 
     <div class="moje-rezervacije-container">
 
-        <h1>Moje rezervacije</h1>
+        <div class="rezervacije-header">
+
+             <h1>Moje rezervacije</h1>
+
+            <a href="{{ url_for('stranica_klijenta') }}" class="nazad-klijent">
+                ← Nazad na stranicu klijenta
+            </a>
+        </div>    
 
         <p class="subtitle">
             Ovde možete pregledati svoje rezervacije i zakazane usluge.

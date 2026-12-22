@@ -398,3 +398,18 @@ body {
     cursor: pointer;
     font-family: Arial, sans-serif;
 }
+
+.home-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: #3ea8c9;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.home-link:hover {
+    color: #255e66;
+    text-decoration: underline;
+}

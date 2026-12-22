@@ -30,13 +30,21 @@ body {
 
 /* NASLOV STRANICE */
 
+.rezervacije-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid #3ea8c9;
+    margin-bottom: 12px;
+}
+
 .moje-rezervacije-container h1 {
     color: #255e66;
     font-size: 32px;
     font-weight: bold;
-    margin-bottom: 12px;
     padding-bottom: 18px;
-    border-bottom: 3px solid #3ea8c9;
 }
 
 .moje-rezervacije-container .subtitle {
@@ -177,8 +185,8 @@ body {
 
 .nazad-klijent {
     display: inline-block;
-    margin-top: 22px;
-    padding: 12px 20px;
+    margin-top: 0;
+    padding: 10px 16px;
     color: #ffffff;
     background-color: #255e66;
     border-radius: 7px;
@@ -186,6 +194,7 @@ body {
     font-weight: bold;
     text-decoration: none;
     transition: 0.25s;
+    white-space: nowrap;
 }
 
 .nazad-klijent:hover {
