@@ -49,6 +49,7 @@ class Rezervacije(db.Model):
     __tablename__ = "Rezervacije"
 
     sifra_rezervacije = db.Column(db.Integer, primary_key=True)
+    razlog_otkazivanja = db.Column(db.String(50), nullable=True)
     sifra_prostora = db.Column(
         db.Integer,
         db.ForeignKey("Prostor.sifra_prostora")

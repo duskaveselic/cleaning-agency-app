@@ -392,11 +392,17 @@
 
                             {% elif r.status_rezervacije == "Otkazana" %}
 
-                                <p class="rejected-message">
-                                    Klijent je otkazao ovu rezervaciju.
-                                </p>    
-
+                                {% if r.razlog_otkazivanja == "usluga_nedostupna" %}
+                                    <p class="rejected-message">
+                                        Rezervacija je otkazana – ova usluga više nije dostupna.
+                                    </p>
+                                {% else %}
+                                    <p class="rejected-message">
+                                        Rezervacija je otkazana.
+                                    </p>
+                                {% endif %}
                             {% endif %}
+
 
                         </div>
                         

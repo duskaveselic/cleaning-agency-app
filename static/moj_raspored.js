@@ -1,4 +1,3 @@
-
 // PODACI O TERMINIMA KOJE JE POSLAO FLASK
 const podaciElement = document.getElementById("podaci-termina");
 const termini = JSON.parse(podaciElement.textContent);
@@ -298,6 +297,22 @@ function prikaziTermineZaDan(datumTekst) {
         const naslovUsluga = termin.usluge && termin.usluge.length
             ? termin.usluge.join(", ")
             : "Usluga nije navedena";
+
+        let porukaOtkazivanja = "";
+
+        if (termin.statusRezervacije === "Otkazana") {
+
+            if (termin.razlogOtkazivanja === "usluga_nedostupna") {
+
+                porukaOtkazivanja =
+                    "Rezervacija je otkazana – ova usluga više nije dostupna.";
+
+            } else {
+
+                porukaOtkazivanja = "Rezervacija je otkazana.";
+
+            }
+        }    
 
         kartica.innerHTML = `
             <div class="termin-vrh">

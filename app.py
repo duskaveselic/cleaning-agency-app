@@ -275,6 +275,7 @@ def moj_raspored():
             "vreme": str(rezervacija.vreme_usluge),
             "statusPosla": str(posao.status_izvrsenja),
             "statusRezervacije": str(rezervacija.status_rezervacije),
+            "razlogOtkazivanja": rezervacija.razlog_otkazivanja,
             "adresa": (
                 prostor.adresa_prostora if prostor
                 else "Adresa nije dostupna"
@@ -1068,23 +1069,39 @@ def izmeni_uslugu_stranica(sifra_usluge):
         usluga=usluga
     )
 
-@app.route("/admin/usluge/obrisi/<int:sifra_usluge>", methods=["POST"])
-def obrisi_uslugu(sifra_usluge):
 
-    # Provera da li je korisnik administrator
+@app.route("/admin/usluge/deaktiviraj/<int:sifra_usluge>", methods=["POST"])
+def deaktiviraj_uslugu(sifra_usluge):
+
     if session.get("uloga") != "administrator":
         return redirect(url_for("login"))
 
-    # Pronalazimo uslugu
     usluga = Usluge.query.get_or_404(sifra_usluge)
 
-    # Deaktiviramo uslugu umesto trajnog brisanja
+    # Pronalazimo povezane stavke rezervacija
+    stavke = StavkeRezervacije.query.filter_by(
+        sifra_usluge=sifra_usluge
+    ).all()
+
+    # Menjamo status svih povezanih rezervacija
+    for stavka in stavke:
+        rezervacija = db.session.get(
+            Rezervacije,
+            stavka.sifra_rezervacije
+        )
+
+        if rezervacija:
+            rezervacija.status_rezervacije = "Otkazana"
+            rezervacija.razlog_otkazivanja = "usluga_nedostupna"
+
+    # Deaktiviramo uslugu
     usluga.aktivna = False
 
+    # Čuvamo sve promene
     db.session.commit()
 
     return redirect(url_for("admin_usluge"))
-    
+
 
 @app.route("/admin/usluge/aktiviraj/<int:sifra_usluge>", methods=["POST"])
 def aktiviraj_uslugu(sifra_usluge):
@@ -1099,6 +1116,43 @@ def aktiviraj_uslugu(sifra_usluge):
     # Ponovo aktiviramo uslugu
     usluga.aktivna = True
 
+    db.session.commit()
+
+    return redirect(url_for("admin_usluge"))
+
+
+@app.route("/admin/usluge/trajno-obrisi/<int:sifra_usluge>", methods=["POST"])
+def trajno_obrisi_uslugu(sifra_usluge):
+
+    if session.get("uloga") != "administrator":
+        return redirect(url_for("login"))
+
+    usluga = Usluge.query.get_or_404(sifra_usluge)
+
+    # Pronalazimo povezane stavke rezervacija
+    stavke = StavkeRezervacije.query.filter_by(
+        sifra_usluge=sifra_usluge
+    ).all()
+
+    # Menjamo status povezanih rezervacija
+    for stavka in stavke:
+        rezervacija = db.session.get(
+            Rezervacije,
+            stavka.sifra_rezervacije
+        )
+
+        if rezervacija:
+            rezervacija.status_rezervacije = "Otkazana"
+            rezervacija.razlog_otkazivanja = "usluga_nedostupna"
+
+    # Brišemo povezane stavke rezervacija
+    for stavka in stavke:
+        db.session.delete(stavka)
+
+    # Trajno brišemo uslugu
+    db.session.delete(usluga)
+
+    # Čuvamo sve promene
     db.session.commit()
 
     return redirect(url_for("admin_usluge"))
@@ -2313,6 +2367,8 @@ def otkazi_rezervaciju(sifra_rezervacije):
 
     # Promena statusa rezervacije
     rezervacija.status_rezervacije = "Otkazana"
+
+    rezervacija.razlog_otkazivanja = "klijent"
 
     # Čuvanje promena u bazi
     db.session.commit()

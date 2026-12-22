@@ -32,14 +32,23 @@
 
         <label for="vreme_usluge">Vreme čišćenja:</label>
 
-        <input
-            type="time"
-            id="vreme_usluge"
-            name="vreme_usluge"
-            value="{{ rezervacija.vreme_usluge.strftime('%H:%M') }}"
-            step="1800"
-            required
-        >
+        <select id="vreme_usluge" name="vreme_usluge" required>
+            {% for sat in range(8, 19) %}
+                {% for minut in [0, 30] %}
+                    {% if sat < 20 or minut == 0 %}
+                        {% set termin = "%02d:%02d"|format(sat, minut) %}
+                        <option
+                            value="{{ termin }}"
+                            {% if rezervacija.vreme_usluge.strftime('%H:%M') == termin %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ termin }}
+                        </option>
+                 {% endif %}
+             {% endfor %}
+         {% endfor %}
+     </select>
 
         <h2>Izbor usluga</h2>
 <div class="usluge-lista">
@@ -49,7 +58,7 @@
 
         {% if usluga.slika_usluge %}
             <img
-                src="{{ url_for('static', filename=usluga.slika_usluge) }}"
+                src="{{ url_for('static', filename='slike_usluga/' + usluga.slika_usluge) }}"
                 alt="{{ usluga.naziv_usluge }}"
                 class="usluga-slika"
             >

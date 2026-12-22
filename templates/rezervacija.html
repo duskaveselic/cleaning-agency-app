@@ -83,12 +83,17 @@
                 Koristi postojeći prostor
             </label>
 
-            <select name="sifra_prostora">
+            <select name="sifra_prostora" id="sifra_prostora">
                 {% for prostor in prostori %}
-                    <option value="{{ prostor.sifra_prostora }}">
-                    {{ prostor.adresa_prostora }} -
-                    {{ prostor.povrsina }} m² -
-                    {{ prostor.tip_prostora }}
+                    <option
+                        value="{{ prostor.sifra_prostora }}"
+                        data-adresa="{{ prostor.adresa_prostora }}"
+                        data-povrsina="{{ prostor.povrsina }}"
+                        data-tip="{{ prostor.tip_prostora }}"
+                    >
+                        {{ prostor.adresa_prostora }} -
+                        {{ prostor.povrsina }} m² -
+                        {{ prostor.tip_prostora }}
                     </option>
                 {% endfor %}
             </select>
@@ -143,29 +148,51 @@
 
         <h2>Dostupne usluge</h2>
 
-        <p>Izaberite usluge koje želite da rezervišete:</p>
+            <p>Izaberite usluge koje želite da rezervišete:</p>
 
-        <div class="usluge-lista">
-            {% for usluga in usluge %}
-                <div class="usluga-item">
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="usluge"
-                            value="{{ usluga.sifra_usluge }}"
-                        >
+            <div class="usluge-lista">
 
-                        <strong>{{ usluga.naziv_usluge }}</strong>
-                    </label>
+                {% for usluga in usluge %}
 
-                    <p>{{ usluga.opis_usluge }}</p>
-                    <p>Cena: {{ usluga.cena_usluge }} RSD</p>
-                    <p>Trajanje: {{ usluga.trajanje_usluge }} minuta</p>
-                </div>
-            {% else %}
-                <p>Trenutno nema dostupnih usluga.</p>
-            {% endfor %}
-        </div>
+                    <div class="usluga-item">
+
+                        {% if usluga.slika_usluge %}
+                            <img
+                                src="{{ url_for('static', filename='slike_usluga/' + usluga.slika_usluge) }}"
+                                alt="{{ usluga.naziv_usluge }}"
+                                class="usluga-slika"
+                            >
+                        {% endif %}
+
+                        <div class="usluga-podaci">
+
+                            <label class="usluga-izbor">
+                                <input
+                                    type="checkbox"
+                                    name="usluge"
+                                    value="{{ usluga.sifra_usluge }}"
+                                >
+
+                                <strong>{{ usluga.naziv_usluge }}</strong>
+                            </label>
+
+                            <p>{{ usluga.opis_usluge }}</p>
+
+                            <p>Cena: {{ usluga.cena_usluge }} RSD</p>
+
+                            <p>Trajanje: {{ usluga.trajanje_usluge }} minuta</p>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p>Trenutno nema dostupnih usluga.</p>
+
+                {% endfor %}
+
+            </div>
 
         <button type="submit">Nastavi</button>
 
@@ -233,6 +260,68 @@
         {% endif %}
 
     {% endif %}
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const izborProstora = document.querySelectorAll(
+        'input[name="izbor_prostora"]'
+        );
+
+        const selectProstora = document.getElementById("sifra_prostora");
+
+        const adresa = document.getElementById("adresa_prostora");
+        const povrsina = document.getElementById("povrsina");
+        const tip = document.getElementById("tip_prostora");
+
+        function popuniProstor() {
+
+            const izabranaOpcija = document.querySelector(
+                'input[name="izbor_prostora"]:checked'
+            );
+
+            if (!selectProstora) {
+                return;
+            }
+
+            if (izabranaOpcija && izabranaOpcija.value === "postojeci") {
+
+                const opcija = selectProstora.options[
+                    selectProstora.selectedIndex
+                ];
+
+                adresa.value = opcija.dataset.adresa;
+                povrsina.value = opcija.dataset.povrsina;
+                tip.value = opcija.dataset.tip;
+
+                adresa.readOnly = true;
+                povrsina.readOnly = true;
+                tip.disabled = true;
+
+            } else {
+
+                adresa.value = "";
+                povrsina.value = "";
+                tip.value = "";
+
+                adresa.readOnly = false;
+                povrsina.readOnly = false;
+                tip.disabled = false;
+            }
+        }
+
+        izborProstora.forEach(function (radio) {
+            radio.addEventListener("change", popuniProstor);
+        });
+
+        if (selectProstora) {
+            selectProstora.addEventListener("change", popuniProstor);
+        }
+
+        popuniProstor();
+    });
+
+</script>
 
 </body>
 </html>
