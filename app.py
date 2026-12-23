@@ -227,7 +227,8 @@ def moj_raspored():
             IzvrsenjePosla.sifra_rezervacije == Rezervacije.sifra_rezervacije
         )
         .where(
-            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog,
+            Rezervacije.status_rezervacije != "Otkazana"
         )
         .order_by(
             Rezervacije.datum_usluge.asc(),
@@ -528,8 +529,7 @@ def moji_poslovi():
             IzvrsenjePosla.sifra_rezervacije == Rezervacije.sifra_rezervacije
         )
         .where(
-            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog,
-            IzvrsenjePosla.status_izvrsenja != "Završen"
+            RasporedZaposlenih.sifra_zaposlenog == sifra_zaposlenog
             )
             
         .order_by(Rezervacije.datum_usluge.asc())

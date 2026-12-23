@@ -50,25 +50,28 @@
                                 </p>
                             </div>
 
-                            {% if rezervacija.status_rezervacije == "Otkazana" %}
+                            <div>
 
-                                <span class="status otkazano">Otkazano</span>
+                                <span>Status rezervacije:</span>
 
-                            {% elif posao.status_izvrsenja == "Dodeljen posao" %}
+                                {% if rezervacija.status_rezervacije == "Otkazana" %}
+                                        <span class="status otkazano">Otkazano</span>
+                                {% else %}
+                                        <span class="status">{{ rezervacija.status_rezervacije }}</span>
+                                {% endif %}
+                            </div>
 
-                                <span class="status predstoji">Predstoji</span>
+                            <div>
+                                <span>Status izvršenja posla:</span>
 
-                            {% elif posao.status_izvrsenja == "U toku" %}
-
-                                <span class="status u-toku">U toku</span>
-
-                            {% else %}
-
-                                <span class="status">{{ posao.status_izvrsenja }}</span>
-
-                            {% endif %}
-
-                        </div>
+                                        {% if posao.status_izvrsenja == "Dodeljen posao" %}
+                                            <span class="status predstoji">Dodeljen posao</span>
+                                        {% elif posao.status_izvrsenja == "U toku" %}
+                                            <span class="status u-toku">U toku</span>
+                                        {% elif posao.status_izvrsenja == "Završen" %}
+                                            <span class="status zavrsen">Završen</span>
+                                        {% endif %} 
+                            </div>
 
                         <div class="detalji-posla">
 

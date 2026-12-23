@@ -138,7 +138,8 @@ function prikaziKalendar() {
 
         // TERMINI ZA OVAJ DAN
         const terminiZaDan = termini.filter(termin =>
-            termin.datum === datumTekst
+            termin.datum === datumTekst &&
+            !termin.statusRezervacije.toLowerCase().includes("otkaz")
         );
 
 
@@ -238,7 +239,8 @@ function prikaziTermineZaDan(datumTekst) {
 
     // PRONALAŽENJE TERMINA ZA IZABRANI DATUM
     const dnevniTermini = termini.filter(termin =>
-        termin.datum === datumTekst
+        termin.datum === datumTekst &&
+        !termin.statusRezervacije.toLowerCase().includes("otkaz")
     );
 
     // FORMATIRANJE DATUMA ZA NASLOV

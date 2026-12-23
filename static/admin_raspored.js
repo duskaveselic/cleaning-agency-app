@@ -1,4 +1,3 @@
-
 // PODACI KOJE JE POSLAO FLASK
 const podaciElement = document.getElementById("podaci-termina");
 const termini = JSON.parse(podaciElement.textContent);
@@ -169,7 +168,8 @@ function prikaziKalendar() {
 
         // REZERVACIJE ZA TAJ DAN
         const terminiZaDan = termini.filter(termin =>
-            termin.datum === datumTekst
+            termin.datum === datumTekst && 
+            !(termin.statusRezervacije || "").toLowerCase().includes("otkaz")
         );
 
 
@@ -222,7 +222,8 @@ function prikaziKalendar() {
 function prikaziTermineZaDan(datumTekst) {
 
     const dnevniTermini = termini.filter(termin =>
-        termin.datum === datumTekst
+        termin.datum === datumTekst && 
+        !(termin.statusRezervacije || "").toLowerCase().includes("otkaz")
     );
 
 

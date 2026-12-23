@@ -424,3 +424,29 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* BOJE STATUSA IZVRSENJA POSLA */
+
+.status-posla {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-posla.predstoji {
+    background-color: #e8f4f8;
+    color: #287b9a;
+}
+
+.status-posla.u-toku {
+    background-color: #fff3dc;
+    color: #a66b13;
+}
+
+.status-posla.zavrsen {
+    background-color: #e2f3e8;
+    color: #27834a;
+}
