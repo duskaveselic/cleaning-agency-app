@@ -479,3 +479,19 @@ body {
     background-color: #eeeeee;
     color: #555555;
 }
+
+/* STATUSI IZVRSENJA POSLA */
+.status-posao-pending {
+    background-color: #e8f4f8;
+    color: #287b9a;
+}
+
+.status-posao-in-progress {
+    background-color: #fff3dc;
+    color: #a66b13;
+}
+
+.status-posao-completed {
+    background-color: #e2f3e8;
+    color: #27834a;
+}
