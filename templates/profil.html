@@ -259,14 +259,21 @@
                                 Status
                             </label>
 
-                            <input
-                                type="text"
+                            <select
                                 id="status_zaposlenog"
                                 name="status_zaposlenog"
-                                value="{{ korisnik.status_zaposlenog }}"
                                 required
                             >
+                                <option value="Aktivan"
+                                    {% if korisnik.status_zaposlenog == "Aktivan" %}selected{% endif %}>
+                                        Aktivan
+                                </option>
 
+                                <option value="Neaktivan"
+                                    {% if korisnik.status_zaposlenog == "Neaktivan" %}selected{% endif %}>
+                                        Neaktivan
+                                </option>
+                            </select>
                         </div>
 
                     </div>

@@ -118,142 +118,108 @@ input[type="checkbox"] {
 }
 
 
-/* KARTICE USLUGA */
+/* LISTA USLUGA - HORIZONTALNI SCROLL */
 
-form > div {
+.usluge-lista {
+    display: flex;
+    flex-direction: row;
+    gap: 18px;
+    margin: 20px 0 25px;
+    padding: 10px 5px 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+}
+
+/* KARTICE USLUGA - VERTIKALNI RASPORED */
+
+.usluge-lista .usluga-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    flex: 0 0 280px;
+    min-width: 280px;
+    padding: 16px;
+    margin: 0;
     background-color: #ffffff;
-    padding: 25px;
-    margin: 20px 0;
     border: 1px solid rgba(37, 94, 102, 0.10);
-    border-radius: 14px;
-    box-shadow: 0 5px 20px rgba(37, 94, 102, 0.04);
+    border-left: 4px solid #3ea8c9;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(37, 94, 102, 0.04);
+    scroll-snap-align: start;
     transition: 0.25s;
 }
 
-form > div:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(37, 94, 102, 0.10);
-    border-color: #48badd;
+.usluge-lista .usluga-item:hover {
+    border-color: #a9d6e0;
+    border-left-color: #255e66;
+    box-shadow: 0 5px 15px rgba(37, 94, 102, 0.09);
 }
 
-form > div label {
+/* SLIKA USLUGE */
+
+.usluga-slika {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 0;
+}
+
+/* PODACI O USLUZI */
+
+.usluga-podaci {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.usluga-podaci label {
     display: flex;
     align-items: center;
     gap: 8px;
     color: #255e66;
     font-size: 15px;
     font-weight: bold;
-    margin-bottom: 14px;
+    margin-bottom: 9px;
 }
 
-form > div p {
+.usluga-podaci input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.usluga-podaci p {
     color: #748078;
     font-size: 13px;
-    margin-bottom: 6px;
+    line-height: 1.6;
+    margin-bottom: 4px;
 }
-
-
-/* DUGME */
-
-button {
-    display: inline-block;
-    padding: 13px 27px;
-    margin-top: 20px;
-    background-color: #3ea8c9;
-    color: #ffffff;
-    border: none;
-    border-radius: 7px;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.25s;
-}
-
-button:hover {
-    background-color: #255e66;
-}
-
-
-/* LINK ZA POVRATAK */
-
-body > a {
-    display: block;
-    max-width: 850px;
-    margin: 0 auto;
-    color: #255e66;
-    font-size: 14px;
-    text-decoration: none;
-}
-
-body > a:hover {
-    color: #3ea8c9;
-    text-decoration: underline;
-}
-
-
-/* TABLETI */
-
-@media (max-width: 800px) {
-    body {
-        padding: 45px 20px 60px;
-    }
-
-    h1 {
-        font-size: 34px;
-    }
-
-    form {
-        padding: 28px;
-    }
-}
-
 
 /* MOBILNI TELEFONI */
 
 @media (max-width: 550px) {
-    body {
-        padding: 35px 15px 45px;
+    .usluge-lista .usluga-item {
+        flex: 0 0 250px;
+        min-width: 250px;
+        gap: 10px;
+        padding: 12px;
     }
 
-    h1 {
-        font-size: 29px;
-        margin-bottom: 30px;
+    .usluga-slika {
+        height: 130px;
     }
 
-    h2 {
-        font-size: 20px;
+    .usluga-podaci label {
+        font-size: 13px;
     }
 
-    form {
-        padding: 22px 18px;
-    }
-
-    form > div {
-        padding: 20px;
-    }
-
-    button {
-        width: 100%;
+    .usluge-lista .usluga-item p {
+        font-size: 12px;
     }
 }
-/* PORUKA O GRESCI */
 
-body > p {
-    max-width: 850px;
-    margin: 0 auto 20px;
-    padding: 13px 16px;
-    background-color: #fbe5e5;
-    color: #a33c3c;
-    border-radius: 7px;
-}
-
-.usluga-slika {
-    display: block;
-    width: 100%;
-    max-width: 250px;
-    height: 170px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-bottom: 15px;
-}

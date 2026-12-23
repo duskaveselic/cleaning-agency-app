@@ -99,6 +99,56 @@
                     </div>
 
 
+                    <!-- STATUS IZVRSENJA POSLA -->
+
+                    <div class="status-blok">
+
+                        <p class="status-naslov">Status posla</p>
+
+                        <div class="status-red">
+
+                            {% if podatak.posao %}
+
+                                {% if podatak.posao.status_izvrsenja == "Dodeljen posao" %}
+
+                                    <span class="status status-pending">
+                                        Predstoji
+                                    </span>
+
+                                {% elif podatak.posao.status_izvrsenja == "U toku" %}
+
+                                    <span class="status status-approved">
+                                        U toku
+                                    </span>
+
+                                {% elif podatak.posao.status_izvrsenja == "Završen" %}
+
+                                    <span class="status status-approved">
+                                        Završeno
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status status-unknown">
+                                        {{ podatak.posao.status_izvrsenja }}
+                                    </span>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <span class="status status-pending">
+                                    Čeka se dodela zaposlenog
+                                </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+
 
                     <!-- STATUS ZAHTEVA ZA IZMENU REZERVACIJE -->
 

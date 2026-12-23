@@ -822,6 +822,12 @@ def profil_zaposleni():
                 zaposleni=zaposleni,
                 poruka="Sva polja moraju biti popunjena."
             )
+        if status_zaposlenog not in ["Aktivan", "Neaktivan"]:
+            return render_template(
+                "profil.html",
+                zaposleni=zaposleni,
+                poruka="Izabrani status zaposlenog nije ispravan."
+            )
 
         zaposleni.ime = ime
         zaposleni.prezime = prezime
@@ -1169,13 +1175,23 @@ def admin_rezervacije():
         Rezervacije.sifra_rezervacije.desc()
     ).all()
 
-    # Učitavanje aktivnih zaposlenih
-    aktivni_zaposleni = Zaposleni.query.filter_by(
-        status_zaposlenog="Aktivan"
-    ).order_by(
-        Zaposleni.prezime,
-        Zaposleni.ime
-    ).all()
+    # Učitavanje aktivnih zaposlenih koji imaju ulogu zaposleni
+    aktivni_zaposleni = (
+        Zaposleni.query
+        .join(
+            KorisnickiNalog,
+            Zaposleni.sifra_zaposlenog == KorisnickiNalog.sifra_zaposlenog
+        )
+        .filter(
+            Zaposleni.status_zaposlenog == "Aktivan",
+            KorisnickiNalog.uloga == "zaposleni"
+        )
+        .order_by(
+            Zaposleni.prezime,
+            Zaposleni.ime
+        )
+        .all()
+    )
 
     podaci_rezervacija = []
 
@@ -1549,14 +1565,21 @@ def dodeli_zaposlene(sifra_rezervacije):
     except ValueError:
         return redirect(url_for("admin_rezervacije"))
 
-    # Učitavanje aktivnih zaposlenih
+    # Učitavanje aktivnih zaposlenih sa odgovarajućom ulogom
     aktivni_zaposleni = db.session.scalars(
-        db.select(Zaposleni).where(
+        db.select(Zaposleni)
+        .join(
+            KorisnickiNalog,
+            Zaposleni.sifra_zaposlenog == KorisnickiNalog.sifra_zaposlenog
+        )
+        .where(
             Zaposleni.status_zaposlenog == "Aktivan",
+            KorisnickiNalog.uloga == "zaposleni",
             Zaposleni.sifra_zaposlenog.in_(izabrane_sifre)
         )
     ).all()
 
+   
     # Provera da li su svi izabrani zaposleni aktivni i postojeći
     if len(aktivni_zaposleni) != len(izabrane_sifre):
         return redirect(url_for("admin_rezervacije"))
@@ -2297,6 +2320,8 @@ def moje_rezervacije():
     rezervacije = db.session.scalars(
         db.select(Rezervacije).where(
             Rezervacije.sifra_klijenta == sifra_klijenta
+        ) .order_by(
+            Rezervacije.datum_usluge.desc()
         )
     ).all()
 
@@ -2329,11 +2354,19 @@ def moje_rezervacije():
             )
         ).all()
 
+        # Učitavanje posla povezanog sa rezervacijom
+        posao = db.session.scalars(
+            db.select(IzvrsenjePosla).where(
+                IzvrsenjePosla.sifra_rezervacije == rezervacija.sifra_rezervacije
+            )
+        ).first()
+
         podaci_rezervacija.append({
             "rezervacija": rezervacija,
             "prostor": prostor,
             "usluge": usluge,
-            "zahtevi_izmena": zahtevi_izmena
+            "zahtevi_izmena": zahtevi_izmena,
+            "posao" : posao
         })
 
     return render_template(
