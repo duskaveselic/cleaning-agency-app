@@ -6,15 +6,32 @@ Aplikacija „Agencija za čišćenje” predstavlja veb aplikaciju namenjenu po
 
 ## Funkcionalnosti aplikacije
 
-Aplikacija obuhvata sledeće funkcionalnosti:
+Klijent
+- Registracija i prijava na sistem.
+- Pregled dostupnih usluga agencije.
+- Upravljanje ličnim profilom i podacima o prostorima.
+- Kreiranje rezervacije izborom usluge, datuma i termina.
+- Pregled sopstvenih rezervacija.
+- Podnošenje zahteva za izmenu rezervacije.
+- Otkazivanje rezervacije.
 
-- Evidencija klijenata,
-- Evidencija prostora,
-- Evidencija usluga čišćenja,
-- Kreiranje i upravljanje rezervacijama,
-- Evidencija zaposlenih,
-- Raspoređivanje zaposlenih na poslove,
-- Praćenje statusa izvršenja poslova.
+
+Zaposleni
+- Pregled dodeljenih poslova.
+- Pregled ličnog rasporeda u kalendarskom prikazu.
+- Pregled detalja posla i informacija o klijentu i lokaciji.
+- Promena statusa posla tokom izvršenja.
+- Evidentiranje početka i završetka posla.
+- Unos izveštaja o obavljenom poslu.
+
+
+Administrator
+- Upravljanje uslugama, uključujući dodavanje, izmenu, deaktivaciju i brisanje.
+- Pregled i upravljanje klijentima.
+- Upravljanje zaposlenima i njihovim korisničkim nalozima.
+- Pregled i obrada rezervacija.
+- Pregled rasporeda zaposlenih u kalendarskom prikazu.
+- Praćenje izvršenja poslova i njihovih statusa.
 
 ## Način pokretanja aplikacije
 
