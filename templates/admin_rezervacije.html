@@ -316,10 +316,17 @@
 
                                     {% if podatak.posao %}
 
-                                        <p>
-                                            Status posla:
-                                            <strong>{{ podatak.posao.status_izvrsenja }}</strong>
-                                        </p>
+                                            <p>
+                                            Status izvršenja posla:
+
+                                                {% if podatak.posao.status_izvrsenja == "Dodeljen posao" %}
+                                                    <span class="status-posla predstoji">Dodeljen posao</span>
+                                                {% elif podatak.posao.status_izvrsenja == "U toku" %}
+                                                    <span class="status-posla u-toku">U toku</span>
+                                                {% elif podatak.posao.status_izvrsenja == "Završen" %}
+                                                    <span class="status-posla zavrsen">Završen</span>
+                                                {% endif %}
+                                            </p>
 
                                         {% if podatak.dodeljeni_zaposleni %}
                                             <p class="assigned-title">
