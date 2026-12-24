@@ -114,11 +114,45 @@ body {
 .kartica-zaglavlje {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 15px;
+    align-items: flex-start;
+    gap: 25px;
     margin-bottom: 25px;
     padding-bottom: 18px;
     border-bottom: 1px solid #e8eeee;
+}
+
+.podaci-posla {
+    flex: 1;
+    min-width: 0;
+}
+
+.statusi-posla {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.status-red {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.status-red > span:first-child {
+    color: #718184;
+    font-size: 13px;
+    text-align: right;
+}
+
+.status {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 .kartica-zaglavlje h2 {
@@ -347,9 +381,23 @@ body {
     }
 
     .kartica-zaglavlje {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+    align-items: stretch;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.statusi-posla {
+    align-items: flex-start;
+}
+
+.status-red {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+.status-red > span:first-child {
+    text-align: left;
+}
 
     .detalji-posla {
         grid-template-columns: 1fr;

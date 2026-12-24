@@ -41,37 +41,42 @@
 
                         <div class="kartica-zaglavlje">
 
-                            <div>
-                                <h2>Posao #{{ posao.sifra_posla }}</h2>
+    <div class="podaci-posla">
+        <h2>Posao #{{ posao.sifra_posla }}</h2>
 
-                                <p class="datum">
-                                    Datum usluge:
-                                    {{ rezervacija.datum_usluge.strftime('%d.%m.%Y.') }}
-                                </p>
-                            </div>
+        <p class="datum">
+            Datum usluge:
+            {{ rezervacija.datum_usluge.strftime('%d.%m.%Y.') }}
+        </p>
+    </div>
 
-                            <div>
+    <div class="statusi-posla">
 
-                                <span>Status rezervacije:</span>
+        <div class="status-red">
+            <span>Status rezervacije:</span>
 
-                                {% if rezervacija.status_rezervacije == "Otkazana" %}
-                                        <span class="status otkazano">Otkazano</span>
-                                {% else %}
-                                        <span class="status">{{ rezervacija.status_rezervacije }}</span>
-                                {% endif %}
-                            </div>
+            {% if rezervacija.status_rezervacije == "Otkazana" %}
+                <span class="status otkazano">Otkazano</span>
+            {% else %}
+                <span class="status">{{ rezervacija.status_rezervacije }}</span>
+            {% endif %}
+        </div>
 
-                            <div>
-                                <span>Status izvršenja posla:</span>
+        <div class="status-red">
+            <span>Status izvršenja posla:</span>
 
-                                        {% if posao.status_izvrsenja == "Dodeljen posao" %}
-                                            <span class="status predstoji">Dodeljen posao</span>
-                                        {% elif posao.status_izvrsenja == "U toku" %}
-                                            <span class="status u-toku">U toku</span>
-                                        {% elif posao.status_izvrsenja == "Završen" %}
-                                            <span class="status zavrsen">Završen</span>
-                                        {% endif %} 
-                            </div>
+            {% if posao.status_izvrsenja == "Dodeljen posao" %}
+                <span class="status predstoji">Dodeljen posao</span>
+            {% elif posao.status_izvrsenja == "U toku" %}
+                <span class="status u-toku">U toku</span>
+            {% elif posao.status_izvrsenja == "Završen" %}
+                <span class="status zavrsen">Završen</span>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
 
                         <div class="detalji-posla">
 
